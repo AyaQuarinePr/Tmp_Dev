@@ -8,7 +8,8 @@ Moderne. Les séances 1 à 8 travaillent les données en mémoire. Les séances 
 et 10 ajoutent un serveur Express. La séance 11 expose un petit CRUD REST.
 La séance 12 prépare Prisma et MySQL. La séance 13 complète le schéma :
 unicité, dates et relations. La séance 14 branche l'API Express sur MySQL
-avec des repositories. `npm run demo` continue de travailler en mémoire.
+avec des repositories. La séance 15 sépare les controllers. `npm run demo`
+continue de travailler en mémoire.
 
 ## Prérequis
 
@@ -67,7 +68,14 @@ npx newman run postman/TMP-API-v1.postman_collection.json
 
 ```text
 teacher-manager/
+├── .agents/
+│   └── skills/
 ├── .env.example
+├── .github/
+│   ├── copilot-instructions.md
+│   └── skills/
+│       └── prisma-repository-pattern/
+│           └── SKILL.md
 ├── .gitignore
 ├── package.json
 ├── postman/
@@ -77,12 +85,17 @@ teacher-manager/
 │   ├── seed.js
 │   └── migrations/
 ├── README.md
+├── skills-lock.json
 └── src/
     ├── app.js
     ├── demo.js
     ├── config.js
     ├── config/
     │   └── prisma.js
+    ├── controllers/
+    │   ├── teacherController.js
+    │   ├── subjectController.js
+    │   └── messageController.js
     ├── data/
     ├── models/
     │   └── Teacher.js
@@ -93,7 +106,9 @@ teacher-manager/
     ├── services/
     │   ├── TeacherManager.js
     │   ├── AsyncTeacherManager.js
-    │   └── TeacherService.js
+    │   ├── TeacherService.js
+    │   ├── SubjectService.js
+    │   └── MessageService.js
     ├── routes/
     │   ├── teacherRoutes.js
     │   ├── subjectRoutes.js
@@ -103,7 +118,7 @@ teacher-manager/
 ```
 
 `TeacherManager` reste utilisé par `npm run demo`. L'API Express passe par
-`TeacherService`, puis `TeacherRepository`, puis Prisma.
+les routes, les controllers, les services, les repositories, puis Prisma.
 
 ## Routes
 
@@ -369,3 +384,75 @@ Les routes de la séance 11 restent les mêmes. `GET /subjects` et
 
 Créer un enseignant avec `POST /teachers`, arrêter le serveur, le relancer,
 puis relire le même identifiant. L'enseignant doit encore être présent.
+
+## Séance 15 — Développement avec des IA agentiques
+
+Cette séance sépare les responsabilités HTTP. Les routes ne traitent plus
+la requête. Les controllers lisent `req` et `res`. Les services gardent
+les règles métier. Les repositories restent le seul accès à Prisma.
+
+### Instructions personnalisées
+
+Le fichier `.github/copilot-instructions.md` fixe la stack, l'architecture
+en couches, le singleton Prisma et les codes d'erreur. Un agent qui lit
+ce fichier doit respecter Routes -> Controllers -> Services ->
+Repositories -> Prisma.
+
+### Agent Skills
+
+Un skill décrit une procédure réutilisable. Le skill personnalisé
+`.github/skills/prisma-repository-pattern/SKILL.md` indique comment
+analyser, développer et tester un CRUD TMP.
+
+Les skills officiels installés localement sont :
+
+- `prisma-cli`
+- `prisma-client-api`
+- `prisma-database-setup`
+- `prisma-orm-setup`
+
+Ils se trouvent dans `.agents/skills/`. `prisma-cli` et
+`prisma-client-api` décrivent Prisma 7. Le projet reste en Prisma 6.19.3.
+`prisma-database-setup` est un ancien nom conservé pour le support.
+`prisma-orm-setup` est le nom actuel. Pour une application Prisma 6 SQL,
+il demande de conserver le générateur, l'URL du schéma et l'initialisation
+du client déjà en place.
+
+### Architecture
+
+```mermaid
+flowchart LR
+  Postman --> Express
+  Express --> Routes
+  Routes --> Controllers
+  Controllers --> Services
+  Services --> Repositories
+  Repositories --> PrismaClient
+  PrismaClient --> MySQL
+```
+
+Teacher, Subject et Message suivent cette séparation. Seul Teacher expose
+le CRUD complet. Subject et Message gardent `GET /subjects` et
+`GET /messages`.
+
+### Délégation et outils
+
+Dans le terminal : sauvegarde Git locale, installation des skills avec
+`npx skills add`, `npx prisma validate`, `npx prisma generate`,
+`npx prisma migrate status`, `npm start`, `npm run demo` et Newman.
+
+Dans Cursor : audit du projet, création des instructions, du skill
+personnalisé, des controllers et des services, puis revue du découpage.
+
+Dans VS Code : la détection Copilot des skills, le mode Agent et
+`Chat: Configure Skills` restent des vérifications manuelles. Elles n'ont
+pas été réalisées dans cette séance depuis Cursor.
+
+### Vérifications
+
+- Une seule instance de `PrismaClient`.
+- Aucun appel Prisma dans les routes et les controllers.
+- Aucun `req` ni `res` dans les services et les repositories.
+- `GET /subjects` et `GET /messages` répondent toujours 200.
+- Newman : 32 requêtes et 64 assertions.
+- Les quatre migrations SQL précédentes sont inchangées.
