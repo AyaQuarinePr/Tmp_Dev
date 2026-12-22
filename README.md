@@ -11,6 +11,7 @@ unicité, dates et relations. La séance 14 branche l'API Express sur MySQL
 avec des repositories. La séance 15 sépare les controllers. La séance 16 introduit MongoDB
 et le stockage documentaire, sans brancher Express. La séance 17 ajoute le CRUD MongoDB avec Mongoose, sur le port 3001.
 La séance 18 ajoute CORS et une authentification simulée, commune aux deux API.
+La séance 19 remplace les sessions en mémoire par des JWT.
 `npm run demo` continue de travailler en mémoire.
 
 ## Prérequis
@@ -49,13 +50,15 @@ npm run demo
 
 Copier `.env.example` vers `.env`, puis remplacer les valeurs fictives
 par l'utilisateur, le mot de passe et le nom de la base MySQL.
-Ne pas committer `.env`.
+Ajouter aussi un `JWT_SECRET` local. Ne pas committer `.env`.
 
 Exemple fictif :
 
 ```text
 DATABASE_URL="mysql://UTILISATEUR:MOT_DE_PASSE@localhost:3306/tmp"
 MONGODB_URI="mongodb://127.0.0.1:27017/tmp"
+JWT_SECRET=
+JWT_EXPIRES_IN=15m
 ```
 
 Sous Windows, MySQL enregistre souvent les tables en minuscules :
@@ -102,10 +105,12 @@ teacher-manager/
     │   ├── authService.js
     │   ├── authController.js
     │   ├── authRoutes.js
-    │   └── authMiddleware.js
+    │   ├── authenticate.js
+    │   └── authorize.js
     ├── config.js
     ├── config/
-    │   └── prisma.js
+    │   ├── prisma.js
+    │   └── loadEnv.js
     ├── controllers/
     │   ├── teacherController.js
     │   ├── subjectController.js
@@ -139,16 +144,19 @@ les routes, les controllers, les services, les repositories, puis Prisma.
 | Méthode | URL | Succès | Erreurs |
 |---|---|---|---|
 | GET | `/` | 200, message JSON | |
-| GET | `/teachers` | 200, liste | 400 si un filtre est répété |
-| GET | `/teachers/:id` | 200, un enseignant | 400 id invalide, 404 absent |
-| POST | `/teachers` | 201, enseignant créé | 400 données invalides, 401 session absente, 409 email déjà utilisé |
-| PUT | `/teachers/:id` | 200, enseignant modifié | 400 données ou id, 401 session absente, 404 absent, 409 email déjà utilisé |
-| DELETE | `/teachers/:id` | 204, sans corps | 400 id invalide, 401 session absente, 403 rôle insuffisant, 404 absent, 409 relation |
-| POST | `/auth/login` | 200, connexion autorisée | 400 données invalides, 401 identifiants invalides |
-| GET | `/auth/status` | 200, état de la session | |
-| POST | `/auth/logout` | 200, déconnexion réussie | 401 session absente |
-| GET | `/subjects` | 200, matières | |
-| GET | `/messages` | 200, messages | |
+| GET | `/teachers` | 200, liste | 400 si un filtre est répété, 401 JWT absent |
+| GET | `/teachers/:id` | 200, un enseignant | 400 id invalide, 401 JWT absent, 404 absent |
+| POST | `/teachers` | 201, enseignant créé | 400 données invalides, 401 JWT absent, 403 rôle USER, 409 email déjà utilisé |
+| PUT | `/teachers/:id` | 200, enseignant modifié | 400 données ou id, 401 JWT absent, 403 rôle USER, 404 absent, 409 email déjà utilisé |
+| DELETE | `/teachers/:id` | 204, sans corps | 400 id invalide, 401 JWT absent, 403 rôle USER, 404 absent, 409 relation |
+| POST | `/auth/login` | 200, JWT | 400 données invalides, 401 identifiants invalides |
+| GET | `/auth/status` | 200, état de l'authentification | |
+| GET | `/auth/profile` | 200, profil public | 401 JWT absent ou invalide |
+| GET | `/auth/admin` | 200, rôle ADMIN | 401, 403 |
+| GET | `/auth/user` | 200, rôle USER | 401, 403 |
+| POST | `/auth/logout` | 200, déconnexion réussie | 401 JWT absent ou invalide |
+| GET | `/subjects` | 200, matières | 401 JWT absent |
+| GET | `/messages` | 200, messages | 401 JWT absent |
 | GET | `/status` | 200, `{"status":"UP"}` | |
 | GET | `/about` | 200, nom et version | |
 | GET | `/api` | 200, liste des routes | |
@@ -166,14 +174,14 @@ pas forcément à 1.
 
 Création :
 
-Depuis la séance 18, une écriture demande une session.
+Depuis la séance 19, la lecture et l'écriture demandent un JWT.
 Se connecter d'abord avec `POST /auth/login`, puis envoyer
-`Authorization: Bearer <sessionId>`.
+`Authorization: Bearer <token>`. Seul un ADMIN peut créer ou modifier.
 
 ```bash
 curl -X POST http://localhost:3000/teachers \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer SESSION_ID" \
+  -H "Authorization: Bearer TOKEN" \
   -d "{\"nom\":\"Martin\",\"prenom\":\"Paul\",\"email\":\"paul@tmp.fr\",\"bureau\":\"B204\"}"
 ```
 
@@ -182,7 +190,7 @@ Modification du bureau seulement :
 ```bash
 curl -X PUT http://localhost:3000/teachers/ID \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer SESSION_ID" \
+  -H "Authorization: Bearer TOKEN" \
   -d "{\"bureau\":\"C310\"}"
 ```
 
@@ -194,7 +202,7 @@ curl -X PUT http://localhost:3000/teachers/ID \
 | 201 | Création réussie |
 | 204 | Suppression réussie, réponse vide |
 | 400 | Id ou données invalides |
-| 401 | Session absente, ou identifiants invalides |
+| 401 | JWT absent, invalide, expiré, ou identifiants invalides |
 | 403 | Utilisateur authentifié, mais rôle insuffisant |
 | 404 | Enseignant introuvable, ou route inconnue |
 | 409 | Email déjà utilisé, ou relation qui bloque l'opération |
@@ -210,7 +218,7 @@ le `?`. `req.body` lit le JSON envoyé, grâce à `express.json()`.
    `postman/TMP-API-v1.postman_collection.json`.
 3. La variable `baseUrl` vaut `http://localhost:3000`.
 4. La collection se connecte avec les comptes fictifs, puis enregistre
-   `adminSession` et `userSession`.
+   `adminToken` et `userToken`.
 5. Les écritures utilisent un enseignant temporaire. L'id retourné est
    enregistré dans `teacherId`. Cet id n'est pas forcément 21.
 6. Chaque requête vérifie le statut HTTP. Après la suppression, une
@@ -690,13 +698,13 @@ n'a pas besoin de MongoDB. L'API MongoDB n'a pas besoin de MySQL.
 
 | Méthode | Chemin | Résultat |
 |---|---|---|
-| GET | `/teachers` | Liste, filtres `nom`, `bureau`, `sort=nom` |
-| GET | `/teachers/:id` | Un enseignant par `ObjectId` |
-| POST | `/teachers` | Création, 201, session requise |
-| PUT | `/teachers/:id` | Modification partielle, session requise |
+| GET | `/teachers` | Liste, JWT requis, filtres `nom`, `bureau`, `sort=nom` |
+| GET | `/teachers/:id` | Un enseignant par `ObjectId`, JWT requis |
+| POST | `/teachers` | Création, 201, rôle ADMIN |
+| PUT | `/teachers/:id` | Modification partielle, rôle ADMIN |
 | DELETE | `/teachers/:id` | Suppression, 204 sans corps, rôle ADMIN |
-| GET | `/subjects` | Les 5 matières |
-| GET | `/messages` | Les 3 messages |
+| GET | `/subjects` | Les 5 matières, JWT requis |
+| GET | `/messages` | Les 3 messages, JWT requis |
 | GET | `/status` | `{ "status": "UP" }` |
 
 ### Tests Postman
@@ -937,5 +945,190 @@ ne doivent pas être utilisés en production.
 Les sessions disparaissent au redémarrage du serveur. Elles ne sont
 pas partagées entre l'API SQL et l'API MongoDB.
 
-La séance 19 introduira JWT. Cette séance n'installe pas
-`jsonwebtoken`, `bcrypt`, `passport` ni `express-session`.
+La séance 19 remplace ensuite ces sessions par des JWT.
+Cette séance n'installait pas `jsonwebtoken`, `bcrypt`,
+`passport` ni `express-session`.
+
+## Séance 19 — Authentification JWT
+
+### Définition
+
+Un JWT, JSON Web Token, est un jeton signé. Le serveur le crée
+après une connexion réussie. Le client le renvoie ensuite dans
+le header `Authorization`.
+
+Le jeton a trois parties, séparées par des points :
+
+- le header, qui indique le type et l'algorithme, ici `HS256`
+- le payload, qui contient les informations utiles
+- la signature, qui permet de vérifier l'intégrité
+
+La signature ne chiffre pas le payload. Toute personne qui possède
+le token peut lire son contenu. Le mot de passe n'y figure jamais.
+
+### Génération et vérification
+
+`jwt.sign()` crée le token avec `JWT_SECRET`, l'algorithme `HS256`,
+l'émetteur `tmp-api`, le destinataire `tmp-client` et une durée
+de 15 minutes.
+
+`jwt.verify()` contrôle la signature, l'algorithme, l'expiration,
+l'issuer et l'audience. `jwt.decode()` ne sert pas à autoriser
+une requête, car il lit le contenu sans vérifier la signature.
+
+`JWT_SECRET` reste uniquement dans `.env`. Si cette variable est
+absente, le serveur refuse de démarrer.
+
+### Login et header Authorization
+
+`POST /auth/login` conserve la validation de la séance 18.
+En cas de succès :
+
+```json
+{
+  "message": "Connexion autorisée",
+  "token": "jwt-signe"
+}
+```
+
+Le client envoie ensuite :
+
+```text
+Authorization: Bearer <token>
+```
+
+### Middlewares
+
+`authenticate` lit le header, extrait le Bearer token, appelle
+`verifyToken()`, vérifie que l'utilisateur existe encore, que le
+rôle correspond et que le `jti` n'est pas révoqué. Puis il place
+les informations publiques dans `req.user`. Sinon, la réponse est 401.
+
+`authorize(role)` vérifie `req.user`. Si l'utilisateur n'est pas
+identifié, la réponse est 401. Si le rôle est insuffisant, la
+réponse est 403.
+
+```js
+router.get("/", authenticate, findAll);
+router.post("/", authenticate, authorize("ADMIN"), create);
+```
+
+401 signifie que l'identité n'est pas prouvée.
+403 signifie que l'utilisateur est connu, mais n'a pas le droit.
+
+### Profil et routes de rôle
+
+`GET /auth/profile` renvoie l'utilisateur connecté :
+
+```json
+{
+  "id": 1,
+  "email": "admin@tmp.fr",
+  "role": "ADMIN"
+}
+```
+
+`GET /auth/admin` est réservée au rôle `ADMIN`.
+`GET /auth/user` est réservée au rôle `USER`.
+Ces deux routes montrent la vérification d'un rôle précis.
+
+### Déconnexion
+
+Un JWT autonome reste valide jusqu'à son expiration, même si le
+client l'oublie. Pour conserver une déconnexion immédiate, le
+serveur enregistre le `jti` dans une petite `Map` de révocation,
+avec la date d'expiration. Les tokens complets ne sont pas stockés.
+Les entrées expirées sont nettoyées.
+
+Cette liste est locale à chaque processus et disparaît au
+redémarrage. Elle ne stocke pas les sessions actives.
+
+Les deux API utilisent le même secret et la même convention.
+Un token signé peut donc être vérifié par les deux processus.
+En revanche, une déconnexion n'est mémorisée que par l'API qui
+a reçu le logout.
+
+### Cycle d'une requête protégée
+
+```mermaid
+flowchart TD
+  Login[Login] --> Jwt[JWT]
+  Jwt --> Header[Authorization Bearer]
+  Header --> Auth[authenticate]
+  Auth --> Role[authorize]
+  Role --> Resource[Ressource]
+```
+
+### Refresh Token
+
+Un access token de 15 minutes limite la durée d'un vol de jeton.
+Quand il expire, le client devrait se reconnecter. Un refresh
+token, plus long, permettrait d'obtenir un nouvel access token
+sans redemander le mot de passe.
+
+Le refresh token doit être stocké et révocable côté serveur.
+Cette séance explique seulement ce principe. Aucune route
+`/auth/refresh` n'est implémentée.
+
+### Matrice des permissions
+
+| Route | Visiteur | USER | ADMIN |
+|---|---|---|---|
+| GET `/`, `/status`, `/about`, `/api` | oui | oui | oui |
+| POST `/auth/login` | oui | oui | oui |
+| GET `/auth/status` | oui | oui | oui |
+| GET `/auth/profile` | non | oui | oui |
+| POST `/auth/logout` | non | oui | oui |
+| GET `/auth/admin` | non | non | oui |
+| GET `/auth/user` | non | oui | non |
+| GET `/teachers`, `/teachers/:id` | non | oui | oui |
+| GET `/subjects`, `/messages` | non | oui | oui |
+| POST `/teachers` | non | non | oui |
+| PUT `/teachers/:id` | non | non | oui |
+| DELETE `/teachers/:id` | non | non | oui |
+
+Par rapport à la séance 18, `USER` peut désormais uniquement
+consulter les ressources métier.
+
+### Configuration des deux API
+
+Les deux serveurs chargent `.env`, vérifient `JWT_SECRET`, puis
+montent CORS avant les routes. Les requêtes `OPTIONS` ne passent
+pas par `authenticate`.
+
+```bash
+npm start
+npm run mongo
+```
+
+### Tests Postman
+
+Les collections sont organisées ainsi :
+
+1. Routes publiques
+2. Login et génération JWT
+3. Profil utilisateur
+4. Validation des tokens
+5. Autorisations USER
+6. Autorisations ADMIN
+7. CRUD
+8. Erreurs
+9. Logout
+10. CORS
+
+```bash
+npx newman run postman/TMP-API-v1.postman_collection.json
+npx newman run postman/TMP-MongoDB.postman_collection.json
+```
+
+Les variables `adminToken` et `userToken` sont remplies après
+le login. Aucun token réel n'est enregistré dans les fichiers
+exportés.
+
+### Limites
+
+Les utilisateurs fictifs et leurs mots de passe en clair sont
+réservés au TP local. Ils ne conviennent pas à une production.
+
+Cette séance n'ajoute pas d'inscription, d'OAuth, de Passport,
+de Redis, ni de refresh token complet. React n'est pas commencé.

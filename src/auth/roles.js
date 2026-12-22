@@ -1,4 +1,4 @@
-// Rôles de démonstration de la séance 18.
+// Rôles de démonstration.
 export const ROLES = {
   ADMIN: "ADMIN",
   USER: "USER",

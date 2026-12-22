@@ -82,18 +82,21 @@ La connexion unique est dans `src/mongodb/config/database.js`.
 - Ne jamais exécuter dropDatabase ni vider une collection du projet.
 - Ne jamais afficher les secrets du fichier .env.
 
-## Authentification simulée
+## Authentification JWT
 
 - La couche commune est dans `src/auth/`.
 - Les deux API montent `app.use(cors())` puis `app.use("/auth", authRoutes)`.
 - Les utilisateurs de démonstration restent en mémoire.
 - Ne pas créer de table User, de modèle Mongoose User, ni de migration.
-- Ne pas installer JWT pendant la séance 18.
+- `JWT_SECRET` vient uniquement de `.env`. Ne jamais le coder en dur.
+- Générer le token avec `jwt.sign()`, le vérifier avec `jwt.verify()`.
+- Ne jamais utiliser `jwt.decode()` pour autoriser une requête.
+- Le payload contient `id` et `role`, jamais le mot de passe.
 - Le rôle vient de l'utilisateur identifié côté serveur.
 - Ne jamais lire le rôle depuis le body, la query ou un header client.
-- Ne jamais renvoyer un mot de passe.
-- `POST` et `PUT` sur `/teachers` demandent `checkAuth`.
-- `DELETE /teachers/:id` demande `checkAuth` et `checkRole("ADMIN")`.
+- Ne jamais renvoyer un mot de passe, ni journaliser un token.
+- Les lectures métier demandent `authenticate`.
+- `POST`, `PUT` et `DELETE` sur `/teachers` demandent `authenticate` et `authorize("ADMIN")`.
 
 ## Gestion des erreurs
 

@@ -1,16 +1,29 @@
 import { randomUUID } from "node:crypto";
+import jwt from "jsonwebtoken";
+import { loadEnv } from "../config/loadEnv.js";
 import { users } from "./users.js";
 
-// Sessions temporaires en mémoire. Chaque processus a sa propre Map.
-const sessions = new Map();
-const SESSION_TTL_MS = Number(process.env.SESSION_TTL_MS) || 30 * 60 * 1000;
+loadEnv();
+
+const revokedTokens = new Map();
+const ISSUER = "tmp-api";
+const AUDIENCE = "tmp-client";
 
 function isFilledString(value) {
   return typeof value === "string" && value.trim() !== "";
 }
 
-function publicUser(user) {
+function getJwtSecret() {
+  return process.env.JWT_SECRET;
+}
+
+function getExpiresIn() {
+  return process.env.JWT_EXPIRES_IN || "15m";
+}
+
+export function publicUser(user) {
   return {
+    id: user.id,
     email: user.email,
     role: user.role,
   };
@@ -35,38 +48,45 @@ export function findUser(email, password) {
   return users.find((user) => user.email === email && user.password === password) || null;
 }
 
-export function createSession(user) {
-  const sessionId = randomUUID();
+export function findUserById(id) {
+  return users.find((user) => user.id === id) || null;
+}
 
-  sessions.set(sessionId, {
-    email: user.email,
-    role: user.role,
-    expiresAt: Date.now() + SESSION_TTL_MS,
+export function generateToken(user) {
+  return jwt.sign(
+    {
+      id: user.id,
+      role: user.role,
+    },
+    getJwtSecret(),
+    {
+      algorithm: "HS256",
+      expiresIn: getExpiresIn(),
+      issuer: ISSUER,
+      audience: AUDIENCE,
+      jwtid: randomUUID(),
+    }
+  );
+}
+
+export function verifyToken(token) {
+  const payload = jwt.verify(token, getJwtSecret(), {
+    algorithms: ["HS256"],
+    issuer: ISSUER,
+    audience: AUDIENCE,
   });
 
-  return sessionId;
-}
-
-export function getSession(sessionId) {
-  const session = sessions.get(sessionId);
-
-  if (!session) {
+  if (
+    payload === null ||
+    typeof payload !== "object" ||
+    typeof payload.id !== "number" ||
+    typeof payload.role !== "string" ||
+    typeof payload.jti !== "string"
+  ) {
     return null;
   }
 
-  if (session.expiresAt <= Date.now()) {
-    sessions.delete(sessionId);
-    return null;
-  }
-
-  return {
-    email: session.email,
-    role: session.role,
-  };
-}
-
-export function deleteSession(sessionId) {
-  return sessions.delete(sessionId);
+  return payload;
 }
 
 export function readBearerToken(header) {
@@ -83,4 +103,54 @@ export function readBearerToken(header) {
   return parts[1];
 }
 
-export { publicUser };
+function cleanExpiredRevocations() {
+  const now = Date.now();
+
+  for (const [jti, expiresAt] of revokedTokens) {
+    if (expiresAt <= now) {
+      revokedTokens.delete(jti);
+    }
+  }
+}
+
+export function isTokenRevoked(jti) {
+  cleanExpiredRevocations();
+  return revokedTokens.has(jti);
+}
+
+export function revokeToken(payload) {
+  cleanExpiredRevocations();
+
+  const expiresAt = payload.exp ? payload.exp * 1000 : Date.now();
+  revokedTokens.set(payload.jti, expiresAt);
+}
+
+// Retourne l'utilisateur public si le JWT est encore utilisable.
+export function readAuthenticatedUser(header) {
+  const token = readBearerToken(header);
+
+  if (!token) {
+    return null;
+  }
+
+  try {
+    const payload = verifyToken(token);
+
+    if (!payload || isTokenRevoked(payload.jti)) {
+      return null;
+    }
+
+    const user = findUserById(payload.id);
+
+    if (!user || user.role !== payload.role) {
+      return null;
+    }
+
+    return {
+      user: publicUser(user),
+      payload,
+    };
+  } catch (error) {
+    return null;
+  }
+}

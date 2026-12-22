@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import authRoutes from "./auth/authRoutes.js";
 import { config } from "./config.js";
+import { requireJwtSecret } from "./config/loadEnv.js";
 import { displayBanner } from "./modules/banner.js";
 import messageRoutes from "./routes/messageRoutes.js";
 import subjectRoutes from "./routes/subjectRoutes.js";
@@ -49,16 +50,19 @@ app.get("/api", (req, res) => {
     name: config.name,
     routes: [
       { method: "GET", path: "/", description: "Message de bienvenue" },
-      { method: "GET", path: "/teachers", description: "Liste des enseignants. Filtres possibles : nom, bureau, sort=nom" },
-      { method: "GET", path: "/teachers/:id", description: "Un enseignant à partir de son identifiant" },
-      { method: "POST", path: "/teachers", description: "Créer un enseignant, session requise" },
-      { method: "PUT", path: "/teachers/:id", description: "Modifier un enseignant, session requise" },
+      { method: "GET", path: "/teachers", description: "Liste des enseignants, JWT requis. Filtres possibles : nom, bureau, sort=nom" },
+      { method: "GET", path: "/teachers/:id", description: "Un enseignant à partir de son identifiant, JWT requis" },
+      { method: "POST", path: "/teachers", description: "Créer un enseignant, rôle ADMIN" },
+      { method: "PUT", path: "/teachers/:id", description: "Modifier un enseignant, rôle ADMIN" },
       { method: "DELETE", path: "/teachers/:id", description: "Supprimer un enseignant, rôle ADMIN" },
-      { method: "POST", path: "/auth/login", description: "Connexion simulée" },
-      { method: "GET", path: "/auth/status", description: "État de la session" },
-      { method: "POST", path: "/auth/logout", description: "Déconnexion, session requise" },
-      { method: "GET", path: "/subjects", description: "Liste des matières" },
-      { method: "GET", path: "/messages", description: "Messages de démonstration" },
+      { method: "POST", path: "/auth/login", description: "Connexion et génération d'un JWT" },
+      { method: "GET", path: "/auth/status", description: "État de l'authentification" },
+      { method: "GET", path: "/auth/profile", description: "Profil de l'utilisateur connecté" },
+      { method: "GET", path: "/auth/admin", description: "Route réservée au rôle ADMIN" },
+      { method: "GET", path: "/auth/user", description: "Route réservée au rôle USER" },
+      { method: "POST", path: "/auth/logout", description: "Déconnexion, JWT requis" },
+      { method: "GET", path: "/subjects", description: "Liste des matières, JWT requis" },
+      { method: "GET", path: "/messages", description: "Messages de démonstration, JWT requis" },
       { method: "GET", path: "/status", description: "État de l'API" },
       { method: "GET", path: "/about", description: "Nom, version et description du projet" },
       { method: "GET", path: "/api", description: "Liste des routes disponibles" },
@@ -106,6 +110,7 @@ app.use((error, req, res, next) => {
 // Vérifie MySQL avant d'annoncer que le serveur est prêt.
 async function startServer() {
   displayBanner();
+  requireJwtSecret();
 
   try {
     const count = await teacherService.count();

@@ -1,11 +1,10 @@
 import {
-  createSession,
-  deleteSession,
   findUser,
-  getSession,
+  generateToken,
   publicUser,
-  readBearerToken,
+  readAuthenticatedUser,
   readLoginData,
+  revokeToken,
 } from "./authService.js";
 
 export function login(req, res) {
@@ -21,30 +20,45 @@ export function login(req, res) {
     return res.status(401).json({ error: "Identifiants invalides" });
   }
 
-  const sessionId = createSession(user);
+  try {
+    const token = generateToken(user);
 
-  res.json({
-    message: "Connexion autorisée",
-    sessionId,
-  });
+    res.json({
+      message: "Connexion autorisée",
+      token,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Erreur interne." });
+  }
 }
 
 export function status(req, res) {
-  const sessionId = readBearerToken(req.headers.authorization);
-  const session = sessionId ? getSession(sessionId) : null;
+  const authenticated = readAuthenticatedUser(req.headers.authorization);
 
-  if (!session) {
+  if (!authenticated) {
     return res.json({ authenticated: false });
   }
 
   res.json({
     authenticated: true,
-    user: publicUser(session),
+    user: authenticated.user,
   });
 }
 
+export function profile(req, res) {
+  res.json(publicUser(req.user));
+}
+
+export function adminOnly(req, res) {
+  res.json({ message: "Espace administrateur" });
+}
+
+export function userOnly(req, res) {
+  res.json({ message: "Espace utilisateur" });
+}
+
 export function logout(req, res) {
-  deleteSession(req.sessionId);
+  revokeToken(req.tokenPayload);
 
   res.json({
     message: "Déconnexion réussie",

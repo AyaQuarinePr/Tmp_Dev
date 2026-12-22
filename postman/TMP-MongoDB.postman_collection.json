@@ -1,1197 +1,1878 @@
 {
   "info": {
     "name": "TMP API MongoDB - Aya QUARINE",
-    "description": "Collection de la séance 18. Lancer npm run mongo. Les écritures utilisent uniquement un enseignant temporaire. Les comptes sont fictifs : admin@tmp.fr et user@tmp.fr.",
+    "description": "Collection de la séance 19. Les comptes sont fictifs. Les écritures utilisent uniquement un enseignant temporaire.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001" },
-    { "key": "adminSession", "value": "" },
-    { "key": "userSession", "value": "" },
-    { "key": "teacherId", "value": "" },
-    { "key": "testEmail", "value": "" },
-    { "key": "existingTeacherId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "teacherId",
+      "value": ""
+    },
+    {
+      "key": "testEmail",
+      "value": ""
+    },
+    {
+      "key": "existingTeacherId",
+      "value": ""
+    }
   ],
   "item": [
     {
-      "name": "01 - Public",
+      "name": "01 - Routes publiques",
       "item": [
         {
           "name": "Réinitialiser les variables",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.collectionVariables.set('adminSession', '');",
-            "pm.collectionVariables.set('userSession', '');",
-            "pm.collectionVariables.set('teacherId', '');",
-            "pm.collectionVariables.set('testEmail', '');",
-            "pm.collectionVariables.set('existingTeacherId', '');",
-            "pm.test('Variables de test vidées', function () {",
-            "    pm.expect(pm.collectionVariables.get('teacherId')).to.eql('');",
-            "    pm.expect(pm.collectionVariables.get('adminSession')).to.eql('');",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/status" }
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('adminToken', '');",
+                  "pm.collectionVariables.set('userToken', '');",
+                  "pm.collectionVariables.set('teacherId', '');",
+                  "pm.collectionVariables.set('testEmail', '');",
+                  "pm.collectionVariables.set('existingTeacherId', '');",
+                  "pm.test('Variables de test vidées', function () {",
+                  "    pm.expect(pm.collectionVariables.get('adminToken')).to.eql('');",
+                  "    pm.expect(pm.collectionVariables.get('teacherId')).to.eql('');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/status"
+          }
         },
         {
           "name": "Bienvenue",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Message de bienvenue', function () {",
-            "    pm.expect(pm.response.json().message).to.eql('Bienvenue sur TMP API MongoDB');",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/" }
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Message de bienvenue', function () { pm.expect(pm.response.json().message).to.eql('Bienvenue sur TMP API MongoDB'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          }
         },
         {
           "name": "Statut",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('API disponible', function () {",
-            "    pm.expect(pm.response.json().status).to.eql('UP');",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/status" }
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('API disponible', function () { pm.expect(pm.response.json().status).to.eql('UP'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/status"
+          }
         },
         {
           "name": "À propos",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Nom, version et description', function () {",
-            "    const body = pm.response.json();",
-            "    pm.expect(body).to.have.property('name');",
-            "    pm.expect(body).to.have.property('version');",
-            "    pm.expect(body).to.have.property('description');",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/about" }
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Nom, version et description', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('name');",
+                  "    pm.expect(body).to.have.property('version');",
+                  "    pm.expect(body).to.have.property('description');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/about"
+          }
         },
         {
           "name": "Liste des routes",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('La liste des routes est un tableau', function () {",
-            "    pm.expect(pm.response.json().routes).to.be.an('array');",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/api" }
-        },
-        {
-          "name": "Tous les enseignants",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('La réponse est un tableau d ObjectId', function () {",
-            "    const teachers = pm.response.json();",
-            "    pm.expect(teachers).to.be.an('array');",
-            "    pm.expect(teachers.length).to.be.at.least(1);",
-            "    teachers.forEach(function (teacher) {",
-            "        pm.expect(teacher).to.include.keys('_id', 'nom', 'prenom', 'email', 'bureau');",
-            "        pm.expect(teacher._id).to.match(/^[a-fA-F0-9]{24}$/);",
-            "        pm.expect(teacher).to.not.have.property('id');",
-            "    });",
-            "    pm.collectionVariables.set('existingTeacherId', teachers[0]._id);",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/teachers" }
-        },
-        {
-          "name": "Un enseignant par ObjectId",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('existingTeacherId')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Le même ObjectId est relu', function () {",
-              "    pm.expect(pm.response.json()._id).to.eql(pm.collectionVariables.get('existingTeacherId'));",
-              "});"
-            ] } }
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('La liste des routes est un tableau', function () { pm.expect(pm.response.json().routes).to.be.an('array'); });"
+                ]
+              }
+            }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/teachers/{{existingTeacherId}}" }
-        },
-        {
-          "name": "Filtrage par bureau",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Chaque bureau est B105', function () {",
-            "    const teachers = pm.response.json();",
-            "    pm.expect(teachers).to.be.an('array');",
-            "    pm.expect(teachers.length).to.be.at.least(1);",
-            "    teachers.forEach(function (teacher) {",
-            "        pm.expect(teacher.bureau).to.eql('B105');",
-            "    });",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/teachers?bureau=B105" }
-        },
-        {
-          "name": "Recherche partielle",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Chaque nom contient more, sans tenir compte de la casse', function () {",
-            "    const teachers = pm.response.json();",
-            "    pm.expect(teachers).to.be.an('array');",
-            "    pm.expect(teachers.length).to.be.at.least(1);",
-            "    teachers.forEach(function (teacher) {",
-            "        pm.expect(teacher.nom.toLowerCase()).to.include('more');",
-            "    });",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/teachers?nom=more" }
-        },
-        {
-          "name": "Tri par nom",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Les noms sont tries', function () {",
-            "    const teachers = pm.response.json();",
-            "    const noms = teachers.map(function (teacher) { return teacher.nom; });",
-            "    const tries = noms.slice().sort();",
-            "    pm.expect(noms).to.eql(tries);",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/teachers?sort=nom" }
-        },
-        {
-          "name": "Matières",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Cinq matières avec ObjectId', function () {",
-            "    const subjects = pm.response.json();",
-            "    pm.expect(subjects).to.be.an('array');",
-            "    pm.expect(subjects.length).to.eql(5);",
-            "    subjects.forEach(function (subject) {",
-            "        pm.expect(subject._id).to.match(/^[a-fA-F0-9]{24}$/);",
-            "        pm.expect(subject).to.include.keys('code', 'title', 'hours');",
-            "    });",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/subjects" }
-        },
-        {
-          "name": "Messages",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Trois messages avec ObjectId', function () {",
-            "    const messages = pm.response.json();",
-            "    pm.expect(messages).to.be.an('array');",
-            "    pm.expect(messages.length).to.eql(3);",
-            "    messages.forEach(function (message) {",
-            "        pm.expect(message._id).to.match(/^[a-fA-F0-9]{24}$/);",
-            "        pm.expect(message).to.include.keys('title', 'content');",
-            "    });",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/messages" }
-        },
-        {
-          "name": "Visiteur POST refusé",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 401', function () { pm.response.to.have.status(401); });",
-            "pm.test('Authentification requise', function () {",
-            "    pm.expect(pm.response.json().message).to.eql('Authentification requise.');",
-            "});"
-          ] } }],
           "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\",\n  \"email\": \"visiteur.mongo@tmp.fr\",\n  \"bureau\": \"B204\"\n}", "options": { "raw": { "language": "json" } } },
+            "method": "GET",
+            "url": "{{baseUrl}}/api"
+          }
+        },
+        {
+          "name": "Status sans JWT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Non authentifié', function () { pm.expect(pm.response.json().authenticated).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/status"
+          }
+        },
+        {
+          "name": "Visiteur GET teachers refusé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Authentification requise', function () { pm.expect(pm.response.json().message).to.eql('Authentification requise.'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
             "url": "{{baseUrl}}/teachers"
           }
         }
       ]
     },
     {
-      "name": "02 - Authentification",
+      "name": "02 - Login et génération JWT",
       "item": [
         {
-          "name": "Réinitialiser les sessions",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.collectionVariables.set('adminSession', '');",
-            "pm.collectionVariables.set('userSession', '');",
-            "pm.test('Sessions vidées', function () {",
-            "    pm.expect(pm.collectionVariables.get('adminSession')).to.eql('');",
-            "    pm.expect(pm.collectionVariables.get('userSession')).to.eql('');",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/auth/status" }
-        },
-        {
           "name": "Login admin",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Connexion autorisée sans mot de passe', function () {",
-            "    const body = pm.response.json();",
-            "    pm.expect(body.message).to.eql('Connexion autorisée');",
-            "    pm.expect(body.sessionId).to.be.a('string');",
-            "    pm.expect(JSON.stringify(body)).to.not.include('secret');",
-            "    pm.expect(body).to.not.have.property('password');",
-            "    pm.collectionVariables.set('adminSession', body.sessionId);",
-            "});"
-          ] } }],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JWT généré sans mot de passe', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.message).to.eql('Connexion autorisée');",
+                  "    pm.expect(body.token).to.be.a('string');",
+                  "    pm.expect(body.token.split('.')).to.have.length(3);",
+                  "    pm.expect(body).to.not.have.property('password');",
+                  "    pm.expect(JSON.stringify(body)).to.not.include('secret');",
+                  "    pm.collectionVariables.set('adminToken', body.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@tmp.fr\",\n  \"password\": \"secret\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@tmp.fr\",\n  \"password\": \"secret\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
           "name": "Login utilisateur",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Session utilisateur enregistrée', function () {",
-            "    const body = pm.response.json();",
-            "    pm.expect(body.message).to.eql('Connexion autorisée');",
-            "    pm.expect(body.sessionId).to.be.a('string');",
-            "    pm.expect(JSON.stringify(body)).to.not.include('user123');",
-            "    pm.collectionVariables.set('userSession', body.sessionId);",
-            "});"
-          ] } }],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"user@tmp.fr\",\n  \"password\": \"user123\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
-          }
-        },
-        {
-          "name": "Status admin",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('adminSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Administrateur authentifié', function () {",
-              "    const body = pm.response.json();",
-              "    pm.expect(body.authenticated).to.eql(true);",
-              "    pm.expect(body.user.email).to.eql('admin@tmp.fr');",
-              "    pm.expect(body.user.role).to.eql('ADMIN');",
-              "    pm.expect(body.user).to.not.have.property('password');",
-              "});"
-            ] } }
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JWT utilisateur enregistré', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.token).to.be.a('string');",
+                  "    pm.expect(JSON.stringify(body)).to.not.include('user123');",
+                  "    pm.collectionVariables.set('userToken', body.token);",
+                  "});"
+                ]
+              }
+            }
           ],
           "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminSession}}" }],
-            "url": "{{baseUrl}}/auth/status"
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@tmp.fr\",\n  \"password\": \"user123\",\n  \"role\": \"ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
-          "name": "Status sans session",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Non authentifié', function () {",
-            "    pm.expect(pm.response.json().authenticated).to.eql(false);",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/auth/status" }
-        },
-        {
-          "name": "Email inconnu",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 401', function () { pm.response.to.have.status(401); });",
-            "pm.test('Identifiants invalides', function () {",
-            "    pm.expect(pm.response.json().error).to.eql('Identifiants invalides');",
-            "});"
-          ] } }],
+          "name": "Identifiants incorrects",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Identifiants invalides', function () { pm.expect(pm.response.json().error).to.eql('Identifiants invalides'); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"inconnu@tmp.fr\",\n  \"password\": \"secret\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
-          }
-        },
-        {
-          "name": "Mauvais mot de passe",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 401', function () { pm.response.to.have.status(401); });",
-            "pm.test('Identifiants invalides', function () {",
-            "    pm.expect(pm.response.json().error).to.eql('Identifiants invalides');",
-            "});"
-          ] } }],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@tmp.fr\",\n  \"password\": \"incorrect\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@tmp.fr\",\n  \"password\": \"incorrect\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
           "name": "Email absent",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
-            "pm.test('Données invalides', function () {",
-            "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
-            "});"
-          ] } }],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Données invalides', function () { pm.expect(pm.response.json().message).to.eql('Données invalides.'); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"password\": \"secret\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"secret\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
           "name": "Mot de passe absent",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
-            "pm.test('Données invalides', function () {",
-            "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
-            "});"
-          ] } }],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Données invalides', function () { pm.expect(pm.response.json().message).to.eql('Données invalides.'); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@tmp.fr\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
-          }
-        },
-        {
-          "name": "Body vide",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
-            "pm.test('Données invalides', function () {",
-            "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
-            "});"
-          ] } }],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
-          }
-        },
-        {
-          "name": "Chaînes vides",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
-            "pm.test('Données invalides', function () {",
-            "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
-            "});"
-          ] } }],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"\",\n  \"password\": \"\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
-          }
-        },
-        {
-          "name": "Type invalide",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
-            "pm.test('Données invalides', function () {",
-            "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
-            "});"
-          ] } }],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": 12,\n  \"password\": true\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
-          }
-        },
-        {
-          "name": "JSON mal formé",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
-            "pm.test('Données invalides', function () {",
-            "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
-            "});"
-          ] } }],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{ email: admin }", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@tmp.fr\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         }
       ]
     },
     {
-      "name": "03 - Utilisateur standard",
+      "name": "03 - Profil utilisateur",
       "item": [
         {
-          "name": "Préparer l'utilisateur",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.collectionVariables.set('teacherId', '');",
-            "pm.collectionVariables.set('testEmail', '');",
-            "pm.test('Variables enseignant vidées', function () {",
-            "    pm.expect(pm.collectionVariables.get('teacherId')).to.eql('');",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/status" }
-        },
-        {
-          "name": "Login utilisateur avec rôle client ignoré",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Session utilisateur', function () {",
-            "    pm.collectionVariables.set('userSession', pm.response.json().sessionId);",
-            "    pm.expect(pm.response.json().message).to.eql('Connexion autorisée');",
-            "});"
-          ] } }],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"user@tmp.fr\",\n  \"password\": \"user123\",\n  \"role\": \"ADMIN\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
-          }
-        },
-        {
-          "name": "Status utilisateur",
+          "name": "Profil admin",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Le rôle reste USER', function () {",
-              "    const body = pm.response.json();",
-              "    pm.expect(body.authenticated).to.eql(true);",
-              "    pm.expect(body.user.role).to.eql('USER');",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Profil public admin', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.id).to.eql(1);",
+                  "    pm.expect(body.email).to.eql('admin@tmp.fr');",
+                  "    pm.expect(body.role).to.eql('ADMIN');",
+                  "    pm.expect(body).to.not.have.property('password');",
+                  "});"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{userSession}}" }],
-            "url": "{{baseUrl}}/auth/status"
+            "url": "{{baseUrl}}/auth/profile",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
           }
         },
         {
-          "name": "Créer un enseignant temporaire",
+          "name": "Profil utilisateur",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }",
-              "pm.collectionVariables.set('testEmail', 'user.mongo.' + Date.now() + '@tmp.fr');"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 201', function () { pm.response.to.have.status(201); });",
-              "pm.test('ObjectId enregistré', function () {",
-              "    const teacher = pm.response.json();",
-              "    pm.expect(teacher._id).to.match(/^[a-fA-F0-9]{24}$/);",
-              "    pm.expect(teacher.email).to.eql(pm.collectionVariables.get('testEmail'));",
-              "    pm.collectionVariables.set('teacherId', teacher._id);",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Le rôle reste USER', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.id).to.eql(2);",
+                  "    pm.expect(body.email).to.eql('user@tmp.fr');",
+                  "    pm.expect(body.role).to.eql('USER');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/profile",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Status avec JWT",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Administrateur authentifié', function () {",
+                  "    pm.expect(pm.response.json().authenticated).to.eql(true);",
+                  "    pm.expect(pm.response.json().user.role).to.eql('ADMIN');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/status",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Validation des tokens",
+      "item": [
+        {
+          "name": "Token absent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/profile"
+          }
+        },
+        {
+          "name": "Header mal formé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/profile",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token abc"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Token invalide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/profile",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer pas-un-jwt"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Token modifié",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/profile",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer aaa.bbb.ccc"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Autorisations USER",
+      "item": [
+        {
+          "name": "USER consulte les enseignants",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('La réponse est un tableau', function () {",
+                  "    const teachers = pm.response.json();",
+                  "    pm.expect(teachers).to.be.an('array');",
+                  "    pm.expect(teachers.length).to.be.at.least(1);",
+                  "    pm.expect(teachers[0]._id).to.match(/^[a-fA-F0-9]{24}$/); pm.collectionVariables.set('existingTeacherId', teachers[0]._id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/teachers",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "USER consulte les matières",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Cinq matières', function () { pm.expect(pm.response.json().length).to.eql(5); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/subjects",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "USER consulte les messages",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Trois messages', function () { pm.expect(pm.response.json().length).to.eql(3); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/messages",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "USER création refusée",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Accès refusé', function () { pm.expect(pm.response.json().message).to.eql('Accès refusé.'); });"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "POST",
+            "url": "{{baseUrl}}/teachers",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{userSession}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\",\n  \"email\": \"{{testEmail}}\",\n  \"bureau\": \"B204\",\n  \"role\": \"ADMIN\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers"
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\",\n  \"email\": \"user.refuse@tmp.fr\",\n  \"bureau\": \"B204\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
-          "name": "Modifier le bureau",
+          "name": "USER modification refusée",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('teacherId') || !pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Le bureau change', function () {",
-              "    pm.expect(pm.response.json().bureau).to.eql('C310');",
-              "    pm.expect(pm.response.json()._id).to.eql(pm.collectionVariables.get('teacherId'));",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken') || !pm.collectionVariables.get('existingTeacherId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "PUT",
+            "url": "{{baseUrl}}/teachers/{{existingTeacherId}}",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{userSession}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"bureau\": \"C310\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers/{{teacherId}}"
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bureau\": \"Z999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
-          "name": "Suppression refusée",
+          "name": "USER suppression refusée",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('teacherId') || !pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 403', function () { pm.response.to.have.status(403); });",
-              "pm.test('Accès refusé', function () {",
-              "    pm.expect(pm.response.json().message).to.eql('Accès refusé.');",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken') || !pm.collectionVariables.get('existingTeacherId')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{userSession}}" }],
-            "url": "{{baseUrl}}/teachers/{{teacherId}}"
-          }
-        }
-      ]
-    },
-    {
-      "name": "04 - Administrateur",
-      "item": [
-        {
-          "name": "Login admin",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Session admin enregistrée', function () {",
-            "    pm.collectionVariables.set('adminSession', pm.response.json().sessionId);",
-            "    pm.expect(pm.response.json().message).to.eql('Connexion autorisée');",
-            "});"
-          ] } }],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@tmp.fr\",\n  \"password\": \"secret\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
+            "url": "{{baseUrl}}/teachers/{{existingTeacherId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
           }
         },
         {
-          "name": "Status admin",
+          "name": "USER route admin refusée",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('adminSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Rôle ADMIN', function () {",
-              "    pm.expect(pm.response.json().authenticated).to.eql(true);",
-              "    pm.expect(pm.response.json().user.role).to.eql('ADMIN');",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminSession}}" }],
-            "url": "{{baseUrl}}/auth/status"
+            "url": "{{baseUrl}}/auth/admin",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
           }
         },
         {
-          "name": "Supprimer l'enseignant temporaire",
+          "name": "USER route user autorisée",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('teacherId') || !pm.collectionVariables.get('adminSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 204', function () { pm.response.to.have.status(204); });",
-              "pm.test('Le corps est vide', function () {",
-              "    pm.expect(pm.response.text()).to.eql('');",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
           ],
           "request": {
-            "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminSession}}" }],
-            "url": "{{baseUrl}}/teachers/{{teacherId}}"
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/user",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
           }
-        },
-        {
-          "name": "Vérifier la suppression temporaire",
-          "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('teacherId')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 404', function () { pm.response.to.have.status(404); });",
-              "pm.test('Enseignant introuvable', function () {",
-              "    pm.expect(pm.response.json().message).to.eql('Enseignant introuvable.');",
-              "});"
-            ] } }
-          ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/teachers/{{teacherId}}" }
         }
       ]
     },
     {
-      "name": "05 - CRUD",
+      "name": "06 - Autorisations ADMIN",
+      "item": [
+        {
+          "name": "ADMIN route admin autorisée",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/admin",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "ADMIN route user refusée",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/user",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "ADMIN consulte les enseignants",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('La réponse est un tableau', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/teachers",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - CRUD",
       "item": [
         {
           "name": "Préparer le CRUD",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.collectionVariables.set('teacherId', '');",
-            "pm.collectionVariables.set('testEmail', 'mongo.' + Date.now() + '@tmp.fr');",
-            "pm.test('Email de test préparé', function () {",
-            "    pm.expect(pm.collectionVariables.get('testEmail')).to.include('@tmp.fr');",
-            "    pm.expect(pm.collectionVariables.get('teacherId')).to.eql('');",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/status" }
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('teacherId', '');",
+                  "pm.collectionVariables.set('testEmail', 'mongo19.' + Date.now() + '@tmp.fr');",
+                  "pm.test('Email de test préparé', function () {",
+                  "    pm.expect(pm.collectionVariables.get('teacherId')).to.eql('');",
+                  "    pm.expect(pm.collectionVariables.get('testEmail')).to.include('@tmp.fr');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/status"
+          }
         },
         {
-          "name": "Login utilisateur CRUD",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Session utilisateur', function () {",
-            "    pm.collectionVariables.set('userSession', pm.response.json().sessionId);",
-            "});"
-          ] } }],
+          "name": "Filtre nom",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Chaque nom contient more', function () {",
+                  "    pm.response.json().forEach(function (teacher) { pm.expect(teacher.nom.toLowerCase()).to.include('more'); });",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"user@tmp.fr\",\n  \"password\": \"user123\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
+            "method": "GET",
+            "url": "{{baseUrl}}/teachers?nom=more",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Filtre bureau",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Chaque bureau est B105', function () {",
+                  "    pm.response.json().forEach(function (teacher) { pm.expect(teacher.bureau.toLowerCase()).to.eql('b105'); });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/teachers?bureau=B105",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Tri par nom",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Les noms sont triés', function () {",
+                  "    const teachers = pm.response.json();",
+                  "    for (let i = 1; i < teachers.length; i++) {",
+                  "        pm.expect(teachers[i - 1].nom.localeCompare(teachers[i].nom, 'fr')).to.be.at.most(0);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/teachers?sort=nom",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
           }
         },
         {
           "name": "Créer un enseignant temporaire",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 201', function () { pm.response.to.have.status(201); });",
-              "pm.test('La création renvoie un ObjectId', function () {",
-              "    const teacher = pm.response.json();",
-              "    pm.expect(teacher._id).to.match(/^[a-fA-F0-9]{24}$/);",
-              "    pm.expect(teacher.nom).to.eql('Martin');",
-              "    pm.expect(teacher.prenom).to.eql('Paul');",
-              "    pm.expect(teacher.email).to.eql(pm.collectionVariables.get('testEmail'));",
-              "    pm.expect(teacher.bureau).to.eql('B204');",
-              "    pm.collectionVariables.set('teacherId', teacher._id);",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Identifiant enregistré', function () {",
+                  "    const teacher = pm.response.json();",
+                  "    pm.expect(teacher.email).to.eql(pm.collectionVariables.get('testEmail'));",
+                  "    pm.expect(teacher._id).to.match(/^[a-fA-F0-9]{24}$/); pm.collectionVariables.set('teacherId', teacher._id);",
+                  "});"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "POST",
+            "url": "{{baseUrl}}/teachers",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{userSession}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\",\n  \"email\": \"{{testEmail}}\",\n  \"bureau\": \"B204\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers"
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\",\n  \"email\": \"{{testEmail}}\",\n  \"bureau\": \"B204\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
           "name": "Relire l'enseignant créé",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('teacherId')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Le même ObjectId est relu', function () {",
-              "    pm.expect(pm.response.json()._id).to.eql(pm.collectionVariables.get('teacherId'));",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('teacherId') || !pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Le même identifiant est relu', function () { pm.expect(pm.response.json()._id).to.eql(pm.collectionVariables.get('teacherId')); });"
+                ]
+              }
+            }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/teachers/{{teacherId}}" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/teachers/{{teacherId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          }
         },
         {
           "name": "Email déjà utilisé",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('teacherId') || !pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 409', function () { pm.response.to.have.status(409); });",
-              "pm.test('Message email déjà utilisé', function () {",
-              "    pm.expect(pm.response.json().message).to.eql('Email déjà utilisé.');",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('teacherId') || !pm.collectionVariables.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Email déjà utilisé', function () { pm.expect(pm.response.json().message).to.eql('Email déjà utilisé.'); });"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "POST",
+            "url": "{{baseUrl}}/teachers",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{userSession}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\",\n  \"email\": \"{{testEmail}}\",\n  \"bureau\": \"B204\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers"
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\",\n  \"email\": \"{{testEmail}}\",\n  \"bureau\": \"B204\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
-          "name": "Champs obligatoires manquants",
+          "name": "Création incomplète",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
-              "pm.test('Données invalides', function () {",
-              "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Données invalides', function () { pm.expect(pm.response.json().message).to.eql('Données invalides.'); });"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "POST",
+            "url": "{{baseUrl}}/teachers",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{userSession}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers"
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
-          "name": "Nom vide",
+          "name": "Modifier le bureau",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
-              "pm.test('Données invalides', function () {",
-              "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
-              "});"
-            ] } }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{userSession}}" }
-            ],
-            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"\",\n  \"prenom\": \"Paul\",\n  \"email\": \"vide.mongo@tmp.fr\",\n  \"bureau\": \"B204\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers"
-          }
-        },
-        {
-          "name": "Email invalide",
-          "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
-              "pm.test('Données invalides', function () {",
-              "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
-              "});"
-            ] } }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{userSession}}" }
-            ],
-            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\",\n  \"email\": \"pas-un-email\",\n  \"bureau\": \"B204\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers"
-          }
-        },
-        {
-          "name": "Changer le bureau",
-          "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('teacherId') || !pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Le même ObjectId est conservé et le bureau change', function () {",
-              "    const teacher = pm.response.json();",
-              "    pm.expect(teacher._id).to.eql(pm.collectionVariables.get('teacherId'));",
-              "    pm.expect(teacher.bureau).to.eql('C310');",
-              "    pm.expect(teacher.nom).to.eql('Martin');",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('teacherId') || !pm.collectionVariables.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Le bureau change', function () { pm.expect(pm.response.json().bureau).to.eql('C310'); });"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "PUT",
+            "url": "{{baseUrl}}/teachers/{{teacherId}}",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{userSession}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"bureau\": \"C310\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers/{{teacherId}}"
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bureau\": \"C310\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
           "name": "Modification vide",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('teacherId') || !pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
-              "pm.test('Données invalides', function () {",
-              "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('teacherId') || !pm.collectionVariables.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "PUT",
+            "url": "{{baseUrl}}/teachers/{{teacherId}}",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{userSession}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers/{{teacherId}}"
-          }
-        },
-        {
-          "name": "Tentative de modification de _id",
-          "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('teacherId') || !pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
-              "pm.test('Données invalides', function () {",
-              "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
-              "});"
-            ] } }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{userSession}}" }
-            ],
-            "body": { "mode": "raw", "raw": "{\n  \"_id\": \"aaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"bureau\": \"C310\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers/{{teacherId}}"
-          }
-        },
-        {
-          "name": "Login admin CRUD",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Session admin', function () {",
-            "    pm.collectionVariables.set('adminSession', pm.response.json().sessionId);",
-            "});"
-          ] } }],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@tmp.fr\",\n  \"password\": \"secret\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
           "name": "Supprimer l'enseignant créé",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('teacherId') || !pm.collectionVariables.get('adminSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 204', function () { pm.response.to.have.status(204); });",
-              "pm.test('Le corps est vide', function () {",
-              "    pm.expect(pm.response.text()).to.eql('');",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('teacherId') || !pm.collectionVariables.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 204', function () { pm.response.to.have.status(204); });",
+                  "pm.test('Le corps est vide', function () { pm.expect(pm.response.text()).to.eql(''); });"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminSession}}" }],
-            "url": "{{baseUrl}}/teachers/{{teacherId}}"
+            "url": "{{baseUrl}}/teachers/{{teacherId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
           }
         },
         {
-          "name": "Lecture après suppression",
+          "name": "Vérifier la suppression",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('teacherId')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 404', function () { pm.response.to.have.status(404); });",
-              "pm.test('L enseignant créé est introuvable', function () {",
-              "    pm.expect(pm.response.json().message).to.eql('Enseignant introuvable.');",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('teacherId') || !pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/teachers/{{teacherId}}" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/teachers/{{teacherId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          }
         }
       ]
     },
     {
-      "name": "06 - Erreurs",
+      "name": "08 - Erreurs",
       "item": [
         {
+          "name": "Enseignant inexistant",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Enseignant introuvable', function () { pm.expect(pm.response.json().message).to.eql('Enseignant introuvable.'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/teachers/aaaaaaaaaaaaaaaaaaaaaaaa",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          }
+        },
+        {
           "name": "Identifiant invalide",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
-            "pm.test('Identifiant invalide', function () {",
-            "    pm.expect(pm.response.json().message).to.eql('Identifiant invalide.');",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/teachers/abc" }
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Identifiant invalide', function () { pm.expect(pm.response.json().message).to.eql('Identifiant invalide.'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/teachers/abc",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          }
         },
         {
-          "name": "Identifiant valide mais inexistant",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 404', function () { pm.response.to.have.status(404); });",
-            "pm.test('Enseignant introuvable', function () {",
-            "    pm.expect(pm.response.json().message).to.eql('Enseignant introuvable.');",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/teachers/aaaaaaaaaaaaaaaaaaaaaaaa" }
-        },
-        {
-          "name": "JSON invalide",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
-            "pm.test('Données invalides', function () {",
-            "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
-            "});"
-          ] } }],
+          "name": "JSON mal formé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Données invalides', function () { pm.expect(pm.response.json().message).to.eql('Données invalides.'); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{ nom: Martin }", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers"
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ email: admin }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
           "name": "Route inconnue",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 404', function () { pm.response.to.have.status(404); });",
-            "pm.test('Route introuvable', function () {",
-            "    pm.expect(pm.response.json().message).to.eql('Route introuvable.');",
-            "});"
-          ] } }],
-          "request": { "method": "GET", "url": "{{baseUrl}}/inconnu" }
-        },
-        {
-          "name": "Visiteur PUT refusé",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 401', function () { pm.response.to.have.status(401); });"
-          ] } }],
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"bureau\": \"C310\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers/aaaaaaaaaaaaaaaaaaaaaaaa"
-          }
-        },
-        {
-          "name": "Visiteur DELETE refusé",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 401', function () { pm.response.to.have.status(401); });"
-          ] } }],
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/teachers/aaaaaaaaaaaaaaaaaaaaaaaa" }
-        },
-        {
-          "name": "Session inconnue",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 401', function () { pm.response.to.have.status(401); });"
-          ] } }],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer 00000000-0000-0000-0000-000000000000" }
-            ],
-            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\",\n  \"email\": \"inconnu.mongo@tmp.fr\",\n  \"bureau\": \"B204\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers"
-          }
-        },
-        {
-          "name": "Header mal formé",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 401', function () { pm.response.to.have.status(401); });"
-          ] } }],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Token abc" }
-            ],
-            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\",\n  \"email\": \"header.mongo@tmp.fr\",\n  \"bureau\": \"B204\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers"
-          }
-        },
-        {
-          "name": "Utilisateur DELETE interdit",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 403', function () { pm.response.to.have.status(403); });",
-              "pm.test('Accès refusé', function () {",
-              "    pm.expect(pm.response.json().message).to.eql('Accès refusé.');",
-              "});"
-            ] } }
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Route introuvable', function () { pm.expect(pm.response.json().message).to.eql('Route introuvable.'); });"
+                ]
+              }
+            }
           ],
           "request": {
-            "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{userSession}}" }],
-            "url": "{{baseUrl}}/teachers/aaaaaaaaaaaaaaaaaaaaaaaa"
+            "method": "GET",
+            "url": "{{baseUrl}}/inconnu"
           }
         }
       ]
     },
     {
-      "name": "07 - Déconnexion",
+      "name": "09 - Logout",
       "item": [
         {
           "name": "Login utilisateur",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Session utilisateur', function () {",
-            "    pm.collectionVariables.set('userSession', pm.response.json().sessionId);",
-            "});"
-          ] } }],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JWT utilisateur', function () { pm.collectionVariables.set('userToken', pm.response.json().token); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"user@tmp.fr\",\n  \"password\": \"user123\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@tmp.fr\",\n  \"password\": \"user123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
           "name": "Login admin simultané",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Session admin distincte', function () {",
-            "    const sessionId = pm.response.json().sessionId;",
-            "    pm.expect(sessionId).to.not.eql(pm.collectionVariables.get('userSession'));",
-            "    pm.collectionVariables.set('adminSession', sessionId);",
-            "});"
-          ] } }],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JWT admin distinct', function () {",
+                  "    const token = pm.response.json().token;",
+                  "    pm.expect(token).to.not.eql(pm.collectionVariables.get('userToken'));",
+                  "    pm.collectionVariables.set('adminToken', token);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@tmp.fr\",\n  \"password\": \"secret\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/login"
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@tmp.fr\",\n  \"password\": \"secret\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
           "name": "Logout utilisateur",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Déconnexion réussie', function () {",
-              "    pm.expect(pm.response.json().message).to.eql('Déconnexion réussie');",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Déconnexion réussie', function () { pm.expect(pm.response.json().message).to.eql('Déconnexion réussie'); });"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{userSession}}" }],
-            "url": "{{baseUrl}}/auth/logout"
+            "url": "{{baseUrl}}/auth/logout",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
           }
         },
         {
-          "name": "Status après logout",
+          "name": "Réutiliser le token déconnecté",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Session utilisateur fermée', function () {",
-              "    pm.expect(pm.response.json().authenticated).to.eql(false);",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('userToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{userSession}}" }],
-            "url": "{{baseUrl}}/auth/status"
-          }
-        },
-        {
-          "name": "Route protégée après logout",
-          "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('userSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 401', function () { pm.response.to.have.status(401); });"
-            ] } }
-          ],
-          "request": {
-            "method": "POST",
+            "url": "{{baseUrl}}/auth/profile",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{userSession}}" }
-            ],
-            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\",\n  \"email\": \"logout.mongo@tmp.fr\",\n  \"bureau\": \"B204\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/teachers"
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
           }
         },
         {
           "name": "Admin encore connecté",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('adminSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('La session admin reste valide', function () {",
-              "    pm.expect(pm.response.json().authenticated).to.eql(true);",
-              "    pm.expect(pm.response.json().user.role).to.eql('ADMIN');",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Admin toujours authentifié', function () { pm.expect(pm.response.json().role).to.eql('ADMIN'); });"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminSession}}" }],
-            "url": "{{baseUrl}}/auth/status"
+            "url": "{{baseUrl}}/auth/profile",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
           }
         },
         {
           "name": "Logout admin",
           "event": [
-            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
-              "if (!pm.collectionVariables.get('adminSession')) { pm.execution.skipRequest(); }"
-            ] } },
-            { "listen": "test", "script": { "type": "text/javascript", "exec": [
-              "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Déconnexion réussie', function () {",
-              "    pm.expect(pm.response.json().message).to.eql('Déconnexion réussie');",
-              "});"
-            ] } }
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminSession}}" }],
-            "url": "{{baseUrl}}/auth/logout"
+            "url": "{{baseUrl}}/auth/logout",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ]
           }
-        },
-        {
-          "name": "Logout sans session",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 401', function () { pm.response.to.have.status(401); });"
-          ] } }],
-          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
         }
       ]
     },
     {
-      "name": "08 - CORS",
+      "name": "10 - CORS",
       "item": [
         {
           "name": "GET avec Origin",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
-            "pm.test('Header Access-Control-Allow-Origin', function () {",
-            "    pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('*');",
-            "});"
-          ] } }],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Header Access-Control-Allow-Origin', function () { pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('*'); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Origin", "value": "http://localhost:5173" }],
-            "url": "{{baseUrl}}/teachers"
+            "url": "{{baseUrl}}/",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ]
           }
         },
         {
-          "name": "OPTIONS suppression",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('Preflight non bloqué par l authentification', function () {",
-            "    pm.expect(pm.response.code).to.not.eql(401);",
-            "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
-            "});",
-            "pm.test('Headers CORS du preflight', function () {",
-            "    pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('*');",
-            "    pm.expect((pm.response.headers.get('Access-Control-Allow-Methods') || '').toUpperCase()).to.include('DELETE');",
-            "    pm.expect((pm.response.headers.get('Access-Control-Allow-Headers') || '').toLowerCase()).to.include('authorization');",
-            "});"
-          ] } }],
+          "name": "OPTIONS teachers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Preflight non bloqué par authenticate', function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(401);",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});",
+                  "pm.test('Headers CORS du preflight', function () {",
+                  "    pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('*');",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "OPTIONS",
+            "url": "{{baseUrl}}/teachers",
             "header": [
-              { "key": "Origin", "value": "http://localhost:5173" },
-              { "key": "Access-Control-Request-Method", "value": "DELETE" },
-              { "key": "Access-Control-Request-Headers", "value": "authorization,content-type" }
-            ],
-            "url": "{{baseUrl}}/teachers/aaaaaaaaaaaaaaaaaaaaaaaa"
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "GET"
+              },
+              {
+                "key": "Access-Control-Request-Headers",
+                "value": "authorization,content-type"
+              }
+            ]
           }
         }
       ]

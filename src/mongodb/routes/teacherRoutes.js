@@ -1,5 +1,6 @@
 import express from "express";
-import { checkAuth, checkRole } from "../../auth/authMiddleware.js";
+import { authenticate } from "../../auth/authenticate.js";
+import { authorize } from "../../auth/authorize.js";
 import {
   create,
   deleteTeacher,
@@ -10,10 +11,10 @@ import {
 
 const router = express.Router();
 
-router.get("/", findAll);
-router.get("/:id", findById);
-router.post("/", checkAuth, create);
-router.put("/:id", checkAuth, update);
-router.delete("/:id", checkAuth, checkRole("ADMIN"), deleteTeacher);
+router.get("/", authenticate, findAll);
+router.get("/:id", authenticate, findById);
+router.post("/", authenticate, authorize("ADMIN"), create);
+router.put("/:id", authenticate, authorize("ADMIN"), update);
+router.delete("/:id", authenticate, authorize("ADMIN"), deleteTeacher);
 
 export default router;
