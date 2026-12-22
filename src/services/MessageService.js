@@ -1,6 +1,5 @@
 import { messageRepository } from "../repositories/MessageRepository.js";
 
-// Intermédiaire entre le controller et le repository.
 export class MessageService {
   constructor(repository = messageRepository) {
     this.repository = repository;

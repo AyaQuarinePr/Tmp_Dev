@@ -1,4 +1,12 @@
 node_modules/
 .env
+.env.*
+!.env.example
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+.github/modernize/.runtime/
+coverage/
 
 /src/generated/prisma

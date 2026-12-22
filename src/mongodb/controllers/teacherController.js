@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 import { teacherService } from "../services/TeacherService.js";
 
-// Le controller lit la requête HTTP et appelle le service.
 export async function findAll(req, res, next) {
   const nom = req.query.nom;
   const bureau = req.query.bureau;

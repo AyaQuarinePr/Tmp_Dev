@@ -125,7 +125,6 @@ export function revokeToken(payload) {
   revokedTokens.set(payload.jti, expiresAt);
 }
 
-// Retourne l'utilisateur public si le JWT est encore utilisable.
 export function readAuthenticatedUser(header) {
   const token = readBearerToken(header);
 
@@ -150,7 +149,7 @@ export function readAuthenticatedUser(header) {
       user: publicUser(user),
       payload,
     };
-  } catch (error) {
+  } catch {
     return null;
   }
 }

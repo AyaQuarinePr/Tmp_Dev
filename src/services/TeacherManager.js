@@ -6,7 +6,6 @@ export class TeacherManager {
     this.teachers = [];
   }
 
-  // Opérations principales
   findAll() {
     return [...this.teachers];
   }
@@ -72,7 +71,6 @@ export class TeacherManager {
     return this.teachers.some((teacher) => teacher.id === id);
   }
 
-  // Recherches
   findByEmail(email) {
     if (!email) {
       return null;
@@ -143,7 +141,6 @@ export class TeacherManager {
     );
   }
 
-  // Présentation et statistiques
   getAllNames() {
     return this.teachers.map(
       ({ nom, prenom }) => `${nom} ${prenom}`,
@@ -161,7 +158,6 @@ export class TeacherManager {
     return { nom, prenom, bureau, telephone };
   }
 
-  // Copies et transformations
   createTeacherCopy(id) {
     const teacher = this.findById(id);
     return teacher ? { ...teacher } : null;
@@ -250,7 +246,6 @@ export class TeacherManager {
     return statistics;
   }
 
-  // Import et export
   exportData() {
     return JSON.stringify(this.teachers, null, 2);
   }

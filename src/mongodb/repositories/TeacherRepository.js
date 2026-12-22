@@ -1,6 +1,5 @@
 import Teacher from "../models/Teacher.js";
 
-// Accès aux enseignants dans MongoDB. Pas de req ni de res ici.
 export class TeacherRepository {
   async findAll() {
     return Teacher.find();

@@ -1,6 +1,5 @@
 import { prisma } from "../config/prisma.js";
 
-// Accès aux enseignants dans MySQL. Pas de req ni de res ici.
 export class TeacherRepository {
   async findAll() {
     return prisma.teacher.findMany();

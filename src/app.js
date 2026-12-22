@@ -15,13 +15,11 @@ const app = express();
 // CORS ouvert, uniquement pour le TP local.
 app.use(cors());
 
-// Affiche la méthode et l'URL de chaque requête.
 app.use((req, res, next) => {
   logger.info(`${req.method} ${req.url}`);
   next();
 });
 
-// Permet de lire le JSON envoyé dans req.body.
 app.use(express.json());
 
 app.get("/", (req, res) => {
@@ -107,7 +105,6 @@ app.use((error, req, res, next) => {
   res.status(500).json({ message: "Erreur interne." });
 });
 
-// Vérifie MySQL avant d'annoncer que le serveur est prêt.
 async function startServer() {
   displayBanner();
   requireJwtSecret();

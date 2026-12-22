@@ -1,4 +1,3 @@
-// Matières et messages partagés par les démonstrations et l'API.
 export const subjects = [
   "JavaScript",
   "Node.js",

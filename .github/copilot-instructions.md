@@ -11,7 +11,7 @@
 ## Deux versions indépendantes
 
 - L'API SQL reste dans `src/app.js`, `src/controllers`, `src/services` et `src/repositories`.
-- L'API MongoDB se prépare dans `src/mongodb/`.
+- L'API MongoDB se trouve dans `src/mongodb/`.
 - Ne pas écraser `src/models/Teacher.js`, modèle JavaScript historique.
 - Le dossier `mongodb/` conserve les données et exercices de la séance 16.
 

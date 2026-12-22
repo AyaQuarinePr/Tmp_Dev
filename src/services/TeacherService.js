@@ -3,7 +3,6 @@ import { teacherRepository } from "../repositories/TeacherRepository.js";
 const requiredFields = ["nom", "prenom", "email", "bureau"];
 const allowedFields = ["nom", "prenom", "email", "bureau", "telephone"];
 
-// Intermédiaire entre les routes et le repository.
 export class TeacherService {
   constructor(repository = teacherRepository) {
     this.repository = repository;

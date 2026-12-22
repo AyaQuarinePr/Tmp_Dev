@@ -1,4 +1,3 @@
-// Vérifie le rôle déjà placé dans req.user.
 export function authorize(role) {
   return function (req, res, next) {
     if (!req.user) {

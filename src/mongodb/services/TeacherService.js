@@ -12,7 +12,6 @@ const allowedFields = [
 ];
 const forbiddenFields = ["_id", "id", "__v", "createdAt", "updatedAt"];
 
-// Intermédiaire entre les controllers et le repository MongoDB.
 export class TeacherService {
   constructor(repository = teacherRepository) {
     this.repository = repository;
