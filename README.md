@@ -9,8 +9,8 @@ et 10 ajoutent un serveur Express. La séance 11 expose un petit CRUD REST.
 La séance 12 prépare Prisma et MySQL. La séance 13 complète le schéma :
 unicité, dates et relations. La séance 14 branche l'API Express sur MySQL
 avec des repositories. La séance 15 sépare les controllers. La séance 16 introduit MongoDB
-et le stockage documentaire, sans brancher Express. `npm run demo`
-continue de travailler en mémoire.
+et le stockage documentaire, sans brancher Express. La séance 17 ajoute le CRUD MongoDB avec Mongoose, sur le port 3001.
+`npm run demo` continue de travailler en mémoire.
 
 ## Prérequis
 
@@ -34,6 +34,7 @@ npx prisma generate
 npx prisma migrate dev
 npm run seed
 npm start
+npm run mongo
 npm run demo
 ```
 
@@ -41,7 +42,8 @@ npm run demo
 - `npx prisma generate` régénère Prisma Client.
 - `npx prisma migrate dev` applique les migrations sur une base vide.
 - `npm run seed` importe les 20 enseignants s'ils ne sont pas déjà en base.
-- `npm start` lance l'API sur http://localhost:3000. Les données viennent de MySQL.
+- `npm start` lance l'API SQL sur http://localhost:3000. Les données viennent de MySQL.
+- `npm run mongo` lance l'API MongoDB sur http://localhost:3001. Les données viennent de MongoDB.
 - `npm run demo` rejoue les séances 1 à 8 en mémoire. Compter un peu plus d'une minute.
 
 Copier `.env.example` vers `.env`, puis remplacer les valeurs fictives
@@ -52,6 +54,7 @@ Exemple fictif :
 
 ```text
 DATABASE_URL="mysql://UTILISATEUR:MOT_DE_PASSE@localhost:3306/tmp"
+MONGODB_URI="mongodb://127.0.0.1:27017/tmp"
 ```
 
 Sous Windows, MySQL enregistre souvent les tables en minuscules :
@@ -598,3 +601,146 @@ Collection `subjects` :
 
 MySQL reste la base de l'API. MongoDB sert ici à observer une autre
 façon de ranger les mêmes notions : enseignants, matières et messages.
+
+## Séance 17 — Mongoose et CRUD NoSQL
+
+### ODM, Schema et Model
+
+Un ODM, Object Document Mapper, relie les objets JavaScript aux
+documents MongoDB. Mongoose est l'ODM utilisé ici.
+
+Le Schema décrit les champs, les types et les validations.
+Le Model permet de lire et d'écrire les documents d'une collection.
+
+`src/models/Teacher.js` reste le modèle JavaScript historique.
+Les modèles Mongoose sont dans `src/mongodb/models/`.
+
+### Connexion MongoDB
+
+`src/mongodb/config/database.js` ouvre une seule connexion vers
+`mongodb://127.0.0.1:27017/tmp`, ou vers `MONGODB_URI` si cette
+variable est définie. `DATABASE_URL` reste réservée à Prisma.
+
+L'API MongoDB attend cette connexion avant `app.listen()`.
+
+### Repository Pattern
+
+Les repositories isolent les accès Mongoose. Les controllers
+n'appellent jamais les modèles directement.
+
+```text
+Routes -> Controllers -> Services -> Repositories -> Mongoose -> MongoDB
+```
+
+### Validations
+
+Les services refusent les chaînes vides, les champs interdits
+(`_id`, `id`, `__v`, `createdAt`, `updatedAt`) et les opérateurs
+MongoDB envoyés par le client. Mongoose contrôle ensuite le
+format de l'email, les champs obligatoires et `hours`.
+
+### ObjectId
+
+MongoDB identifie un document avec un `ObjectId`, par exemple
+`6b2a8ed5e2be4605e3cebea4`. Ce n'est pas un entier SQL.
+Un identifiant invalide renvoie 400. Un `ObjectId` valide mais
+absent renvoie 404.
+
+### Timestamps
+
+`timestamps: true` ajoute `createdAt` et `updatedAt` aux nouveaux
+documents. Les documents historiques de la séance 16 n'ont pas
+été réécrits pour leur ajouter ces dates.
+
+### Installation et démarrage
+
+```bash
+npm install
+npm start
+npm run mongo
+```
+
+- `npm start` lance l'API SQL sur http://localhost:3000
+- `npm run mongo` lance l'API MongoDB sur http://localhost:3001
+
+Les deux serveurs peuvent tourner en même temps. L'API SQL
+n'a pas besoin de MongoDB. L'API MongoDB n'a pas besoin de MySQL.
+
+### Routes disponibles
+
+| Méthode | Chemin | Résultat |
+|---|---|---|
+| GET | `/teachers` | Liste, filtres `nom`, `bureau`, `sort=nom` |
+| GET | `/teachers/:id` | Un enseignant par `ObjectId` |
+| POST | `/teachers` | Création, 201 |
+| PUT | `/teachers/:id` | Modification partielle |
+| DELETE | `/teachers/:id` | Suppression, 204 sans corps |
+| GET | `/subjects` | Les 5 matières |
+| GET | `/messages` | Les 3 messages |
+| GET | `/status` | `{ "status": "UP" }` |
+
+### Tests Postman
+
+Importer `postman/TMP-MongoDB.postman_collection.json`.
+`baseUrl` vaut `http://localhost:3001`. La création enregistre
+l'`ObjectId` dans `teacherId` et utilise un email unique.
+
+```bash
+npx newman run postman/TMP-MongoDB.postman_collection.json
+npx newman run postman/TMP-API-v1.postman_collection.json
+```
+
+### Vérification Compass
+
+Dans Compass, connexion `mongodb://127.0.0.1:27017`, base `tmp` :
+
+- `teachers` : 20 documents, emails distincts
+- `subjects` : 5 documents
+- `messages` : 3 documents
+- Dupont conserve `competences`
+- Martin conserve `certifications`
+
+Les tests de cette séance ont été exécutés avec Newman, `mongosh`
+et les repositories. Le parcours graphique Compass reste à faire
+dans l'interface.
+
+### Comparaison Prisma et Mongoose
+
+| Critère | Prisma / MySQL | Mongoose / MongoDB |
+|---|---|---|
+| Rôle | ORM SQL | ODM documentaire |
+| Schéma | `prisma/schema.prisma` | Schema Mongoose |
+| Identifiant | entier auto-incrémenté | `ObjectId` |
+| Accès | Prisma Client | Model Mongoose |
+| Port API | 3000 | 3001 |
+
+### Tableau CRUD
+
+| Opération | Prisma | Mongoose |
+|---|---|---|
+| Lire la liste | `findMany()` | `find()` |
+| Lire un document | `findUnique()` | `findById()` |
+| Créer | `create()` | `create()` |
+| Modifier | `update()` | `findByIdAndUpdate()` |
+| Supprimer | `delete()` | `findByIdAndDelete()` |
+
+### Deux architectures
+
+```mermaid
+flowchart LR
+  subgraph sql [API SQL port 3000]
+    SqlExpress[Express] --> SqlControllers[Controllers]
+    SqlControllers --> SqlServices[Services]
+    SqlServices --> SqlRepos[Repositories Prisma]
+    SqlRepos --> PrismaClient[Prisma Client]
+    PrismaClient --> MySQL[(MySQL)]
+  end
+
+  subgraph nosql [API MongoDB port 3001]
+    MongoExpress[Express] --> MongoControllers[Controllers]
+    MongoControllers --> MongoServices[Services]
+    MongoServices --> MongoRepos[Repositories Mongoose]
+    MongoRepos --> Models[Models]
+    Models --> MongoDB[(MongoDB)]
+  end
+```
