@@ -1,0 +1,11 @@
+export class Logger {
+  info(message) {
+    console.log(message);
+  }
+
+  error(message) {
+    console.error(message);
+  }
+}
+
+export const logger = new Logger();

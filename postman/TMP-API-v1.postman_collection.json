@@ -1,0 +1,592 @@
+{
+  "info": {
+    "name": "TMP API Prisma - Aya QUARINE",
+    "description": "Collection de la séance 14. Lancer npm start. La création utilise un email unique et enregistre l'id dans teacherId. Si la création échoue, les requêtes suivantes ne touchent aucun enseignant.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "teacherId", "value": "" },
+    { "key": "testEmail", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 - Informations API",
+      "item": [
+        {
+          "name": "Bienvenue",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Message de bienvenue', function () {",
+            "    pm.expect(pm.response.json().message).to.eql('Bienvenue sur TMP API');",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/" }
+        },
+        {
+          "name": "Statut",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('API disponible', function () {",
+            "    pm.expect(pm.response.json().status).to.eql('UP');",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/status" }
+        },
+        {
+          "name": "À propos",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Nom, version et description', function () {",
+            "    const body = pm.response.json();",
+            "    pm.expect(body).to.have.property('name');",
+            "    pm.expect(body).to.have.property('version');",
+            "    pm.expect(body).to.have.property('description');",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/about" }
+        },
+        {
+          "name": "Liste des routes",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('La liste des routes est un tableau', function () {",
+            "    pm.expect(pm.response.json().routes).to.be.an('array');",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api" }
+        }
+      ]
+    },
+    {
+      "name": "02 - Lecture des enseignants",
+      "item": [
+        {
+          "name": "Tous les enseignants",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('La réponse est un tableau', function () {",
+            "    const teachers = pm.response.json();",
+            "    pm.expect(teachers).to.be.an('array');",
+            "    teachers.forEach(function (teacher) {",
+            "        pm.expect(teacher).to.include.keys('id', 'nom', 'prenom', 'email', 'bureau');",
+            "    });",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers" }
+        },
+        {
+          "name": "Liste avant création",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('La réponse est un tableau', function () {",
+            "    pm.expect(pm.response.json()).to.be.an('array');",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers" }
+        },
+        {
+          "name": "Filtre nom",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Chaque nom contient more', function () {",
+            "    const teachers = pm.response.json();",
+            "    pm.expect(teachers).to.be.an('array');",
+            "    teachers.forEach(function (teacher) {",
+            "        pm.expect(teacher.nom.toLowerCase()).to.include('more');",
+            "    });",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers?nom=more" }
+        },
+        {
+          "name": "Filtre bureau",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Chaque bureau est B105', function () {",
+            "    const teachers = pm.response.json();",
+            "    pm.expect(teachers).to.be.an('array');",
+            "    teachers.forEach(function (teacher) {",
+            "        pm.expect(teacher.bureau.toLowerCase()).to.eql('b105');",
+            "    });",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers?bureau=B105" }
+        },
+        {
+          "name": "Filtre nom et bureau",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Nom partiel et bureau exact', function () {",
+            "    const teachers = pm.response.json();",
+            "    pm.expect(teachers).to.be.an('array');",
+            "    teachers.forEach(function (teacher) {",
+            "        pm.expect(teacher.nom.toLowerCase()).to.include('du');",
+            "        pm.expect(teacher.bureau.toLowerCase()).to.eql('b105');",
+            "    });",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers?nom=du&bureau=B105" }
+        },
+        {
+          "name": "Tri par nom",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Les noms sont triés', function () {",
+            "    const teachers = pm.response.json();",
+            "    pm.expect(teachers).to.be.an('array');",
+            "    for (let i = 1; i < teachers.length; i++) {",
+            "        pm.expect(teachers[i - 1].nom.localeCompare(teachers[i].nom, 'fr')).to.be.at.most(0);",
+            "    }",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers?sort=nom" }
+        },
+        {
+          "name": "Bureau et tri",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Bureau B105 et noms triés', function () {",
+            "    const teachers = pm.response.json();",
+            "    pm.expect(teachers).to.be.an('array');",
+            "    teachers.forEach(function (teacher) {",
+            "        pm.expect(teacher.bureau.toLowerCase()).to.eql('b105');",
+            "    });",
+            "    for (let i = 1; i < teachers.length; i++) {",
+            "        pm.expect(teachers[i - 1].nom.localeCompare(teachers[i].nom, 'fr')).to.be.at.most(0);",
+            "    }",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers?bureau=B105&sort=nom" }
+        }
+      ]
+    },
+    {
+      "name": "03 - Création",
+      "item": [
+        {
+          "name": "Créer Martin Paul",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.collectionVariables.set('teacherId', '');",
+                "pm.collectionVariables.set('testEmail', 'paul.' + Date.now() + '@tmp.fr');"
+              ] }
+            },
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('Statut 201', function () { pm.response.to.have.status(201); });",
+                "pm.test('La création renvoie un identifiant', function () {",
+                "    const teacher = pm.response.json();",
+                "    pm.expect(teacher.id).to.be.a('number');",
+                "    pm.expect(teacher.nom).to.eql('Martin');",
+                "    pm.expect(teacher.prenom).to.eql('Paul');",
+                "    pm.expect(teacher.email).to.eql(pm.collectionVariables.get('testEmail'));",
+                "    pm.expect(teacher.bureau).to.eql('B204');",
+                "    pm.collectionVariables.set('teacherId', String(teacher.id));",
+                "});"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\",\n  \"email\": \"{{testEmail}}\",\n  \"bureau\": \"B204\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/teachers"
+          }
+        },
+        {
+          "name": "Relire l'enseignant créé",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "if (!pm.collectionVariables.get('teacherId')) { pm.execution.skipRequest(); }"
+              ] }
+            },
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                "pm.test('Le même identifiant est relu', function () {",
+                "    pm.expect(String(pm.response.json().id)).to.eql(pm.collectionVariables.get('teacherId'));",
+                "});"
+              ] }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers/{{teacherId}}" }
+        },
+        {
+          "name": "Email déjà utilisé",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "if (!pm.collectionVariables.get('teacherId')) { pm.execution.skipRequest(); }"
+              ] }
+            },
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('Statut 409', function () { pm.response.to.have.status(409); });",
+                "pm.test('Message email déjà utilisé', function () {",
+                "    pm.expect(pm.response.json().message).to.eql('Email déjà utilisé.');",
+                "});"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\",\n  \"email\": \"{{testEmail}}\",\n  \"bureau\": \"B204\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/teachers"
+          }
+        },
+        {
+          "name": "Création incomplète",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+            "pm.test('Données invalides', function () {",
+            "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
+            "});"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Martin\",\n  \"prenom\": \"Paul\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/teachers"
+          }
+        },
+        {
+          "name": "Nom vide",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+            "pm.test('Données invalides', function () {",
+            "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
+            "});"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"\",\n  \"prenom\": \"Paul\",\n  \"email\": \"vide@tmp.fr\",\n  \"bureau\": \"B204\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/teachers"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Modification",
+      "item": [
+        {
+          "name": "Changer le bureau",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "if (!pm.collectionVariables.get('teacherId')) { pm.execution.skipRequest(); }"
+              ] }
+            },
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                "pm.test('Le même id est conservé et le bureau change', function () {",
+                "    const teacher = pm.response.json();",
+                "    pm.expect(String(teacher.id)).to.eql(pm.collectionVariables.get('teacherId'));",
+                "    pm.expect(teacher.bureau).to.eql('C310');",
+                "    pm.expect(teacher.nom).to.eql('Martin');",
+                "});"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 999,\n  \"bureau\": \"C310\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/teachers/{{teacherId}}"
+          }
+        },
+        {
+          "name": "Corps vide",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "if (!pm.collectionVariables.get('teacherId')) { pm.execution.skipRequest(); }"
+              ] }
+            },
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+                "pm.test('Données invalides', function () {",
+                "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
+                "});"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/teachers/{{teacherId}}"
+          }
+        },
+        {
+          "name": "Données invalides",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "if (!pm.collectionVariables.get('teacherId')) { pm.execution.skipRequest(); }"
+              ] }
+            },
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+                "pm.test('Données invalides', function () {",
+                "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
+                "});"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/teachers/{{teacherId}}"
+          }
+        },
+        {
+          "name": "Enseignant inexistant",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 404', function () { pm.response.to.have.status(404); });",
+            "pm.test('Enseignant introuvable', function () {",
+            "    pm.expect(pm.response.json().message).to.eql('Enseignant introuvable.');",
+            "});"
+          ] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bureau\": \"C310\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/teachers/999999"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Suppression",
+      "item": [
+        {
+          "name": "Supprimer l'enseignant créé",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "if (!pm.collectionVariables.get('teacherId')) { pm.execution.skipRequest(); }"
+              ] }
+            },
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('Statut 204', function () { pm.response.to.have.status(204); });",
+                "pm.test('Le corps est vide', function () {",
+                "    pm.expect(pm.response.text()).to.eql('');",
+                "});"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/teachers/{{teacherId}}"
+          }
+        },
+        {
+          "name": "Vérifier la suppression",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "if (!pm.collectionVariables.get('teacherId')) { pm.execution.skipRequest(); }"
+              ] }
+            },
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('Statut 404', function () { pm.response.to.have.status(404); });",
+                "pm.test('L enseignant créé est introuvable', function () {",
+                "    pm.expect(pm.response.json().message).to.eql('Enseignant introuvable.');",
+                "});"
+              ] }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers/{{teacherId}}" }
+        },
+        {
+          "name": "Suppression inexistante",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 404', function () { pm.response.to.have.status(404); });",
+            "pm.test('Enseignant introuvable', function () {",
+            "    pm.expect(pm.response.json().message).to.eql('Enseignant introuvable.');",
+            "});"
+          ] } }],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/teachers/999999"
+          }
+        },
+        {
+          "name": "Identifiant invalide",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+            "pm.test('Identifiant invalide', function () {",
+            "    pm.expect(pm.response.json().message).to.eql('Identifiant invalide.');",
+            "});"
+          ] } }],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/teachers/abc"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Matières et messages",
+      "item": [
+        {
+          "name": "Matières",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('La réponse est un tableau', function () {",
+            "    pm.expect(pm.response.json()).to.be.an('array');",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/subjects" }
+        },
+        {
+          "name": "Messages",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('La réponse est un tableau', function () {",
+            "    const messages = pm.response.json();",
+            "    pm.expect(messages).to.be.an('array');",
+            "    messages.forEach(function (message) {",
+            "        pm.expect(message).to.include.keys('id', 'title', 'content');",
+            "    });",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/messages" }
+        }
+      ]
+    },
+    {
+      "name": "07 - Gestion des erreurs",
+      "item": [
+        {
+          "name": "Enseignant inexistant",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 404', function () { pm.response.to.have.status(404); });",
+            "pm.test('Enseignant introuvable', function () {",
+            "    pm.expect(pm.response.json().message).to.eql('Enseignant introuvable.');",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers/999999" }
+        },
+        {
+          "name": "Identifiant abc",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+            "pm.test('Identifiant invalide', function () {",
+            "    pm.expect(pm.response.json().message).to.eql('Identifiant invalide.');",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers/abc" }
+        },
+        {
+          "name": "Identifiant 1.5",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+            "pm.test('Identifiant invalide', function () {",
+            "    pm.expect(pm.response.json().message).to.eql('Identifiant invalide.');",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers/1.5" }
+        },
+        {
+          "name": "Identifiant négatif",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+            "pm.test('Identifiant invalide', function () {",
+            "    pm.expect(pm.response.json().message).to.eql('Identifiant invalide.');",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers/-1" }
+        },
+        {
+          "name": "Paramètre nom répété",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+            "pm.test('Paramètres invalides', function () {",
+            "    pm.expect(pm.response.json().message).to.eql('Paramètres invalides.');",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/teachers?nom=du&nom=more" }
+        },
+        {
+          "name": "JSON mal formé",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+            "pm.test('Données invalides', function () {",
+            "    pm.expect(pm.response.json().message).to.eql('Données invalides.');",
+            "});"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ nom: Martin }",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/teachers"
+          }
+        }
+      ]
+    }
+  ]
+}

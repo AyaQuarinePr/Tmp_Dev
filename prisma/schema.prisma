@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// Un enseignant peut enseigner plusieurs matières.
+model Teacher {
+  id        Int       @id @default(autoincrement())
+  nom       String
+  prenom    String
+  email     String    @unique
+  bureau    String
+  telephone String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  subjects  Subject[]
+}
+
+// Une matière appartient à un seul enseignant.
+model Subject {
+  id          Int       @id @default(autoincrement())
+  code        String    @unique
+  title       String
+  hours       Int
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  teacherId   Int
+  teacher     Teacher   @relation(fields: [teacherId], references: [id])
+  messages    Message[]
+}
+
+// Un message peut concerner une matière, ou rester indépendant.
+model Message {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  subjectId Int?
+  subject   Subject? @relation(fields: [subjectId], references: [id])
+}
