@@ -1,4 +1,6 @@
+import cors from "cors";
 import express from "express";
+import authRoutes from "../auth/authRoutes.js";
 import { logger } from "../utils/Logger.js";
 import { connectDB } from "./config/database.js";
 import messageRoutes from "./routes/messageRoutes.js";
@@ -8,6 +10,9 @@ import { teacherService } from "./services/TeacherService.js";
 
 const app = express();
 const port = 3001;
+
+// CORS ouvert, uniquement pour le TP local.
+app.use(cors());
 
 // Affiche la méthode et l'URL de chaque requête.
 app.use((req, res, next) => {
@@ -21,6 +26,7 @@ app.get("/", (req, res) => {
   res.json({ message: "Bienvenue sur TMP API MongoDB" });
 });
 
+app.use("/auth", authRoutes);
 app.use("/teachers", teacherRoutes);
 app.use("/subjects", subjectRoutes);
 app.use("/messages", messageRoutes);
@@ -44,9 +50,12 @@ app.get("/api", (req, res) => {
       { method: "GET", path: "/", description: "Message de bienvenue" },
       { method: "GET", path: "/teachers", description: "Liste des enseignants. Filtres possibles : nom, bureau, sort=nom" },
       { method: "GET", path: "/teachers/:id", description: "Un enseignant à partir de son ObjectId" },
-      { method: "POST", path: "/teachers", description: "Créer un enseignant" },
-      { method: "PUT", path: "/teachers/:id", description: "Modifier un enseignant" },
-      { method: "DELETE", path: "/teachers/:id", description: "Supprimer un enseignant" },
+      { method: "POST", path: "/teachers", description: "Créer un enseignant, session requise" },
+      { method: "PUT", path: "/teachers/:id", description: "Modifier un enseignant, session requise" },
+      { method: "DELETE", path: "/teachers/:id", description: "Supprimer un enseignant, rôle ADMIN" },
+      { method: "POST", path: "/auth/login", description: "Connexion simulée" },
+      { method: "GET", path: "/auth/status", description: "État de la session" },
+      { method: "POST", path: "/auth/logout", description: "Déconnexion, session requise" },
       { method: "GET", path: "/subjects", description: "Liste des matières" },
       { method: "GET", path: "/messages", description: "Liste des messages" },
       { method: "GET", path: "/status", description: "État de l'API" },

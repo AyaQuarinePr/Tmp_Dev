@@ -10,6 +10,7 @@ La séance 12 prépare Prisma et MySQL. La séance 13 complète le schéma :
 unicité, dates et relations. La séance 14 branche l'API Express sur MySQL
 avec des repositories. La séance 15 sépare les controllers. La séance 16 introduit MongoDB
 et le stockage documentaire, sans brancher Express. La séance 17 ajoute le CRUD MongoDB avec Mongoose, sur le port 3001.
+La séance 18 ajoute CORS et une authentification simulée, commune aux deux API.
 `npm run demo` continue de travailler en mémoire.
 
 ## Prérequis
@@ -84,7 +85,8 @@ teacher-manager/
 ├── .gitignore
 ├── package.json
 ├── postman/
-│   └── TMP-API-v1.postman_collection.json
+│   ├── TMP-API-v1.postman_collection.json
+│   └── TMP-MongoDB.postman_collection.json
 ├── prisma/
 │   ├── schema.prisma
 │   ├── seed.js
@@ -94,6 +96,13 @@ teacher-manager/
 └── src/
     ├── app.js
     ├── demo.js
+    ├── auth/
+    │   ├── users.js
+    │   ├── roles.js
+    │   ├── authService.js
+    │   ├── authController.js
+    │   ├── authRoutes.js
+    │   └── authMiddleware.js
     ├── config.js
     ├── config/
     │   └── prisma.js
@@ -132,9 +141,12 @@ les routes, les controllers, les services, les repositories, puis Prisma.
 | GET | `/` | 200, message JSON | |
 | GET | `/teachers` | 200, liste | 400 si un filtre est répété |
 | GET | `/teachers/:id` | 200, un enseignant | 400 id invalide, 404 absent |
-| POST | `/teachers` | 201, enseignant créé | 400 données invalides, 409 email déjà utilisé |
-| PUT | `/teachers/:id` | 200, enseignant modifié | 400 données ou id, 404 absent, 409 email déjà utilisé |
-| DELETE | `/teachers/:id` | 204, sans corps | 400 id invalide, 404 absent, 409 relation |
+| POST | `/teachers` | 201, enseignant créé | 400 données invalides, 401 session absente, 409 email déjà utilisé |
+| PUT | `/teachers/:id` | 200, enseignant modifié | 400 données ou id, 401 session absente, 404 absent, 409 email déjà utilisé |
+| DELETE | `/teachers/:id` | 204, sans corps | 400 id invalide, 401 session absente, 403 rôle insuffisant, 404 absent, 409 relation |
+| POST | `/auth/login` | 200, connexion autorisée | 400 données invalides, 401 identifiants invalides |
+| GET | `/auth/status` | 200, état de la session | |
+| POST | `/auth/logout` | 200, déconnexion réussie | 401 session absente |
 | GET | `/subjects` | 200, matières | |
 | GET | `/messages` | 200, messages | |
 | GET | `/status` | 200, `{"status":"UP"}` | |
@@ -154,9 +166,14 @@ pas forcément à 1.
 
 Création :
 
+Depuis la séance 18, une écriture demande une session.
+Se connecter d'abord avec `POST /auth/login`, puis envoyer
+`Authorization: Bearer <sessionId>`.
+
 ```bash
 curl -X POST http://localhost:3000/teachers \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer SESSION_ID" \
   -d "{\"nom\":\"Martin\",\"prenom\":\"Paul\",\"email\":\"paul@tmp.fr\",\"bureau\":\"B204\"}"
 ```
 
@@ -165,6 +182,7 @@ Modification du bureau seulement :
 ```bash
 curl -X PUT http://localhost:3000/teachers/ID \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer SESSION_ID" \
   -d "{\"bureau\":\"C310\"}"
 ```
 
@@ -176,6 +194,8 @@ curl -X PUT http://localhost:3000/teachers/ID \
 | 201 | Création réussie |
 | 204 | Suppression réussie, réponse vide |
 | 400 | Id ou données invalides |
+| 401 | Session absente, ou identifiants invalides |
+| 403 | Utilisateur authentifié, mais rôle insuffisant |
 | 404 | Enseignant introuvable, ou route inconnue |
 | 409 | Email déjà utilisé, ou relation qui bloque l'opération |
 | 500 | Erreur interne inattendue |
@@ -189,10 +209,10 @@ le `?`. `req.body` lit le JSON envoyé, grâce à `express.json()`.
 2. Dans Postman : Import, puis choisir
    `postman/TMP-API-v1.postman_collection.json`.
 3. La variable `baseUrl` vaut `http://localhost:3000`.
-4. Exécuter d'abord « Créer Martin Paul ». La requête crée un email unique
-   et enregistre l'id retourné dans `teacherId`. Cet id n'est pas forcément 21.
-5. Les requêtes de lecture, de modification et de suppression réutilisent
-   cette variable.
+4. La collection se connecte avec les comptes fictifs, puis enregistre
+   `adminSession` et `userSession`.
+5. Les écritures utilisent un enseignant temporaire. L'id retourné est
+   enregistré dans `teacherId`. Cet id n'est pas forcément 21.
 6. Chaque requête vérifie le statut HTTP. Après la suppression, une
    relecture doit répondre 404.
 
@@ -672,9 +692,9 @@ n'a pas besoin de MongoDB. L'API MongoDB n'a pas besoin de MySQL.
 |---|---|---|
 | GET | `/teachers` | Liste, filtres `nom`, `bureau`, `sort=nom` |
 | GET | `/teachers/:id` | Un enseignant par `ObjectId` |
-| POST | `/teachers` | Création, 201 |
-| PUT | `/teachers/:id` | Modification partielle |
-| DELETE | `/teachers/:id` | Suppression, 204 sans corps |
+| POST | `/teachers` | Création, 201, session requise |
+| PUT | `/teachers/:id` | Modification partielle, session requise |
+| DELETE | `/teachers/:id` | Suppression, 204 sans corps, rôle ADMIN |
 | GET | `/subjects` | Les 5 matières |
 | GET | `/messages` | Les 3 messages |
 | GET | `/status` | `{ "status": "UP" }` |
@@ -744,3 +764,178 @@ flowchart LR
     Models --> MongoDB[(MongoDB)]
   end
 ```
+
+## Séance 18 — Sécurisation des API, CORS et introduction à l'authentification
+
+### Objectif
+
+Cette séance protège les ressources de l'API. Elle introduit
+l'authentification, l'autorisation, CORS et les rôles.
+L'implémentation reste une simulation locale. JWT appartient
+à la séance 19.
+
+### Authentification et autorisation
+
+L'authentification identifie l'utilisateur. Ici, le client envoie
+un email et un mot de passe à `POST /auth/login`.
+
+L'autorisation décide ensuite ce que cet utilisateur peut faire.
+Un visiteur peut lire. Un utilisateur `USER` peut créer et modifier.
+Seul un `ADMIN` peut supprimer un enseignant.
+
+### CORS et Same-Origin Policy
+
+La Same-Origin Policy est une règle du navigateur. Une page servie
+depuis une origine, par exemple `http://localhost:5173`, ne peut pas
+lire librement la réponse d'une autre origine, par exemple
+`http://localhost:3000`.
+
+CORS, Cross-Origin Resource Sharing, permet au serveur d'indiquer
+au navigateur quelles origines peuvent lire la réponse. Les deux
+API utilisent :
+
+```js
+import cors from "cors";
+app.use(cors());
+```
+
+Cette configuration ouverte correspond au TP local. Elle autorise
+toutes les origines. Ce n'est pas une configuration de production.
+
+CORS est appliqué par le navigateur. Il ne remplace pas le contrôle
+d'accès côté serveur. Postman peut inspecter les headers, mais il
+n'applique pas les restrictions CORS comme un navigateur.
+
+Le middleware `cors()` est placé avant les routes. Les requêtes
+`OPTIONS` de préflight ne passent pas par `checkAuth`.
+
+### Utilisateurs fictifs et rôles
+
+Les utilisateurs restent en mémoire. Aucune table `User` n'a été
+créée, et `schema.prisma` n'a pas été modifié.
+
+| Email | Mot de passe | Rôle |
+|---|---|---|
+| `admin@tmp.fr` | `secret` | `ADMIN` |
+| `user@tmp.fr` | `user123` | `USER` |
+
+Ces comptes servent uniquement au TP. Les mots de passe ne sont
+jamais renvoyés dans une réponse HTTP, ni écrits dans les logs.
+
+Le rôle vient toujours de la liste côté serveur. Un rôle envoyé
+dans le body, la query ou un header client est ignoré.
+
+### Routes d'authentification
+
+| Méthode | Chemin | Résultat |
+|---|---|---|
+| POST | `/auth/login` | 200 et `sessionId`, 400 si les données sont invalides, 401 si les identifiants sont incorrects |
+| GET | `/auth/status` | 200, `authenticated` vrai ou faux |
+| POST | `/auth/logout` | 200 si la session est valide, 401 sinon |
+
+`GET /status` reste la route qui indique seulement l'état du serveur.
+
+Succès de connexion :
+
+```json
+{
+  "message": "Connexion autorisée",
+  "sessionId": "identifiant-temporaire"
+}
+```
+
+Échec d'identifiants :
+
+```json
+{
+  "error": "Identifiants invalides"
+}
+```
+
+### Sessions temporaires
+
+Après une connexion réussie, le serveur crée un identifiant avec
+`randomUUID()` et le conserve dans une `Map` en mémoire. La session
+contient l'email, le rôle et une date d'expiration. Elle ne contient
+pas le mot de passe.
+
+Le client renvoie ensuite :
+
+```text
+Authorization: Bearer <sessionId>
+```
+
+Ce n'est pas un JWT. C'est une session opaque, locale, sans
+persistance en base. Par défaut, elle expire au bout de 30 minutes.
+`SESSION_TTL_MS` permet de réduire cette durée pour un test.
+
+Les deux API tournent dans deux processus. Une session créée sur
+le port 3000 n'existe pas sur le port 3001.
+
+Il n'y a pas de variable globale `currentUser`. Deux clients peuvent
+être connectés en même temps. La déconnexion d'un utilisateur ne
+ferme pas la session de l'autre.
+
+### Middlewares
+
+`checkAuth` lit le header `Authorization`, vérifie le format
+`Bearer`, retrouve la session, contrôle l'expiration, puis place
+l'utilisateur dans `req.user`. Sinon, la réponse est 401.
+
+`checkRole("ADMIN")` lit uniquement `req.user.role`. Si le rôle
+est insuffisant, la réponse est 403.
+
+```js
+router.delete("/:id", checkAuth, checkRole("ADMIN"), deleteTeacher);
+```
+
+### Matrice des permissions
+
+| Route | Visiteur | USER | ADMIN |
+|---|---|---|---|
+| GET `/`, `/status`, `/about`, `/api` | oui | oui | oui |
+| GET `/teachers`, `/teachers/:id` | oui | oui | oui |
+| GET `/subjects`, `/messages` | oui | oui | oui |
+| POST `/auth/login` | oui | oui | oui |
+| GET `/auth/status` | oui | oui | oui |
+| POST `/auth/logout` | non | oui | oui |
+| POST `/teachers` | non | oui | oui |
+| PUT `/teachers/:id` | non | oui | oui |
+| DELETE `/teachers/:id` | non | non | oui |
+
+Les restrictions supplémentaires sur POST et PUT illustrent les
+niveaux d'accès. Le support demandait surtout une lecture publique
+et une suppression protégée.
+
+### Tests Postman
+
+Les deux collections sont organisées ainsi :
+
+1. Public
+2. Authentification
+3. Utilisateur standard
+4. Administrateur
+5. CRUD
+6. Erreurs
+7. Déconnexion
+8. CORS
+
+```bash
+npx newman run postman/TMP-API-v1.postman_collection.json
+npx newman run postman/TMP-MongoDB.postman_collection.json
+```
+
+Les écritures créent un enseignant temporaire, puis le suppriment.
+Les enseignants historiques ne sont pas modifiés.
+
+### Limites
+
+Cette simulation est destinée uniquement au TP local. Les comptes
+fictifs, les mots de passe en clair dans le code et le CORS ouvert
+ne doivent pas être utilisés en production.
+
+Les sessions disparaissent au redémarrage du serveur. Elles ne sont
+pas partagées entre l'API SQL et l'API MongoDB.
+
+La séance 19 introduira JWT. Cette séance n'installe pas
+`jsonwebtoken`, `bcrypt`, `passport` ni `express-session`.
