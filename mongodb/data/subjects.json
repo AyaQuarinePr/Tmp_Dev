@@ -1,0 +1,27 @@
+[
+  {
+    "code": "JS101",
+    "title": "JavaScript",
+    "hours": 30
+  },
+  {
+    "code": "NODE201",
+    "title": "Node.js",
+    "hours": 24
+  },
+  {
+    "code": "BDD301",
+    "title": "Base de données",
+    "hours": 28
+  },
+  {
+    "code": "WEB401",
+    "title": "HTML et CSS",
+    "hours": 18
+  },
+  {
+    "code": "GIT501",
+    "title": "Git",
+    "hours": 12
+  }
+]

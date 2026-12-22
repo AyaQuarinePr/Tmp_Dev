@@ -8,7 +8,8 @@ Moderne. Les séances 1 à 8 travaillent les données en mémoire. Les séances 
 et 10 ajoutent un serveur Express. La séance 11 expose un petit CRUD REST.
 La séance 12 prépare Prisma et MySQL. La séance 13 complète le schéma :
 unicité, dates et relations. La séance 14 branche l'API Express sur MySQL
-avec des repositories. La séance 15 sépare les controllers. `npm run demo`
+avec des repositories. La séance 15 sépare les controllers. La séance 16 introduit MongoDB
+et le stockage documentaire, sans brancher Express. `npm run demo`
 continue de travailler en mémoire.
 
 ## Prérequis
@@ -16,6 +17,7 @@ continue de travailler en mémoire.
 - Node.js
 - npm
 - Postman, pour importer la collection de tests
+- MongoDB Community Server et MongoDB Compass, à partir de la séance 16
 
 ```bash
 node --version
@@ -456,3 +458,143 @@ pas été réalisées dans cette séance depuis Cursor.
 - `GET /subjects` et `GET /messages` répondent toujours 200.
 - Newman : 32 requêtes et 64 assertions.
 - Les quatre migrations SQL précédentes sont inchangées.
+
+## Séance 16 — Introduction à MongoDB et NoSQL
+
+Cette séance découvre MongoDB. L'API Express reste branchée sur Prisma
+et MySQL. Mongoose n'est pas installé.
+
+### MongoDB et bases documentaires
+
+MongoDB est un système de gestion de base de données NoSQL. Les données
+sont stockées sous forme de documents, regroupés dans des collections.
+
+Une base SQL range les données dans des tables au schéma fixe. Une base
+NoSQL documentaire accepte des documents de structures différentes dans
+la même collection. Un enseignant peut avoir un tableau `competences`.
+Un autre peut avoir un tableau `certifications`. Un troisième peut
+n'avoir aucun de ces champs.
+
+### JSON et BSON
+
+JSON est le format texte utilisé pour écrire et échanger les documents,
+par exemple dans `mongodb/data/teachers.json`. BSON est le format
+binaire utilisé par MongoDB pour stocker ces documents. Il reprend les
+types JSON et ajoute notamment `ObjectId`, les dates et les nombres.
+Dans Compass, un document BSON se lit comme du JSON.
+
+### Table, collection, ligne, document
+
+| SQL / MySQL | NoSQL / MongoDB |
+|---|---|
+| Base de données | Base de données |
+| Table | Collection |
+| Ligne | Document |
+| Colonne | Champ |
+| Clé primaire numérique | `_id` de type `ObjectId` |
+| Schéma fixe | Structure souple |
+
+### Documents imbriqués
+
+Un document peut contenir un tableau ou un objet. `competences` est un
+tableau de textes. `certifications` est un tableau d'objets, chacun
+avec un champ `nom`. Ces champs imbriqués n'existent que sur certains
+enseignants. C'est cette souplesse qui distingue le stockage
+documentaire d'une table SQL.
+
+### MongoDB Compass
+
+Compass est l'interface graphique de MongoDB. Elle permet de parcourir
+les bases, d'importer des fichiers JSON, de filtrer, trier, projeter
+et modifier des documents.
+
+Connexion locale :
+
+```text
+mongodb://127.0.0.1:27017
+```
+
+### Collections du projet TMP
+
+La base MongoDB de cette séance s'appelle `tmp`. Elle contient :
+
+- `teachers` : 20 enseignants, emails distincts ;
+- `subjects` : 5 matières, codes distincts, `hours` numérique ;
+- `messages` : 3 messages, avec `title` et `content`.
+
+Les fichiers sources sont dans `mongodb/data/`. Ils n'imposent pas
+d'identifiant numérique. MongoDB génère `_id`.
+
+Jean Dupont a le champ `competences`. Sophie Martin a le champ
+`certifications`. Les autres enseignants n'ont pas ces champs.
+
+### Démarrage
+
+Sur cette machine, MongoDB Community 8.2.1 tourne comme service Windows
+`MongoDB`, uniquement sur `127.0.0.1:27017`.
+
+```powershell
+Get-Service MongoDB
+Start-Service MongoDB
+& "C:\Program Files\MongoDB\Server\8.2\bin\mongosh.exe" --host 127.0.0.1 --port 27017
+```
+
+Les fichiers physiques de la base restent hors du projet Git, dans
+`C:\Program Files\MongoDB\Server\8.2\data`.
+
+### Import des fichiers JSON
+
+Depuis le dossier du projet :
+
+```powershell
+& "C:\Program Files\MongoDB\Server\8.2\bin\mongosh.exe" --host 127.0.0.1 --port 27017 --file mongodb/importer.js
+```
+
+Le script crée les collections si elles manquent. Il n'insère un
+enseignant que si l'email est absent, une matière que si le code est
+absent, un message que si le titre et le contenu sont absents. Une
+deuxième exécution n'ajoute pas de doublon. Aucune collection n'est
+vidée.
+
+Dans Compass, l'import se fait aussi collection par collection, avec
+**Add Data** puis **Import JSON or CSV file**.
+
+### Recherches
+
+Les 16 exemples, avec Filter, Project, Sort et le résultat obtenu,
+sont dans `mongodb/recherches.md`.
+
+Les tests de cette séance ont été exécutés avec `mongosh`. Compass
+sert à coller les mêmes filtres dans l'interface. Les manipulations
+Compass n'ont pas été réalisées ici : connexion, parcours des
+collections, saisie des filtres et CRUD graphique restent à faire
+dans Compass.
+
+Exemples de filtres à coller dans Compass, collection `teachers` :
+
+```javascript
+{ nom: "Dupont" }
+{ bureau: "B105" }
+{ competences: "React" }
+{ "certifications.nom": "AWS" }
+```
+
+Collection `subjects` :
+
+```javascript
+{ hours: { $gt: 20 } }
+{ hours: { $gte: 15, $lte: 25 } }
+```
+
+### Comparaison MySQL et MongoDB
+
+| Critère | MySQL dans TMP | MongoDB dans cette séance |
+|---|---|---|
+| Modèle | Tables liées | Documents indépendants |
+| Schéma | Colonnes obligatoires | Champs variables selon le document |
+| Identifiant | Entier auto-incrémenté | `ObjectId` |
+| Accès actuel | Prisma, Express | Compass, `mongosh`, `mongoimport` |
+| Rôle | API REST déjà en service | Découverte du stockage documentaire |
+
+MySQL reste la base de l'API. MongoDB sert ici à observer une autre
+façon de ranger les mêmes notions : enseignants, matières et messages.
